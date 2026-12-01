@@ -24,7 +24,7 @@ describe("public marketing page", () => {
     );
     expect(html).toContain('src="/assets/ledger-table-preview.webp"');
     expect(html).toMatch(/<option value="detail">放大查看<\/option>/);
-    for (const route of ["priorities", "chart/2", "chart/13"]) {
+    for (const route of ["advice/0", "store/0", "reviews/all"]) {
       expect(html).toContain(`href="/samples/weekly-report.html#/alpha/${route}"`);
     }
     expect(html).not.toContain("setup-titlebar");
@@ -39,7 +39,7 @@ describe("public marketing page", () => {
     expect(html).not.toContain("完全 AI 原生接入示意 · 登录由您确认");
     expect(html).not.toContain("营业报表里有收入");
     expect(html).toContain('id="report-dialog"');
-    const heroReportLink = html.match(/<a\b([^>]+)>\s*读一份完整周报\s*<\/a>/)?.[1];
+    const heroReportLink = html.match(/<a\b([^>]+)>\s*打开驾驶舱示例\s*<\/a>/)?.[1];
     expect(heroReportLink).toContain('href="/samples/weekly-report.html"');
     expect(heroReportLink).toMatch(/\sdata-open-report(?:\s|=|$)/);
     expect(html).toContain('data-composition-id="smedc-setup"');
@@ -151,11 +151,11 @@ describe("public marketing page", () => {
     expect(JSON.parse(await read("version.json")).revision).toMatch(/^[a-f0-9]{16}$/);
     const report = await read("samples/weekly-report.html");
     const reportMarkers = [
-      "某餐饮企业",
+      "示例餐饮管理有限公司",
       "经营顾问反馈",
-      "明星与问题门店四象限",
-      "52 周",
-      "2026-11-16",
+      "企业全景驾驶舱",
+      "cockpitKpis",
+      "2026-07-20",
       'rel="icon"'
     ];
     expect(reportMarkers.filter((marker) => !report.includes(marker))).toEqual([]);

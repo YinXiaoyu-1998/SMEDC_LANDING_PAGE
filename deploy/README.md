@@ -39,7 +39,7 @@ Astro 构建把 CSS/JS 放在 `/_astro/` 下，指南只保留 `/guides/automati
 
 `deploy-remote.sh` 在主机锁内将包解压到 `/opt/smedc/marketing/releases/<full-sha>.<suffix>`，验证必需文件，记录 `release-commit.txt`，原子切换 `current` 符号链接。继续使用原官网目录，可直接接管现有页面。新回滚指针为 `/opt/smedc/marketing/previous-release`；不读写旧服务使用的 `/opt/smedc/previous-marketing-release`。两仓库并发组互不通用，所以迁移期仍共享主机锁。
 
-存在 `/opt/smedc/marketing-enabled` 标记时，事务检查公网 `version.json` 与本地产物完全一致，首页、CSS/JS/图片、公开周报可达，HTTP/www 跳转正常，未知路由和 `/readyz` 返回 404。`version.json` 为页面代码散列，`release-commit.txt` 为完整发布提交；素材也由整包 SHA-256 验证。检查失败自动恢复原 `current`，保留原回滚指针并清理本次待发布目录。没有标记时仅交付静态文件，不能视为公网验收通过。
+存在 `/opt/smedc/marketing-enabled` 标记时，事务检查公网 `version.json` 与本地产物完全一致，首页、CSS/JS/图片、公开驾驶舱可达，HTTP/www 跳转正常，未知路由和 `/readyz` 返回 404。`version.json` 为页面代码散列，`release-commit.txt` 为完整发布提交；素材也由整包 SHA-256 验证。检查失败自动恢复原 `current`，保留原回滚指针并清理本次待发布目录。没有标记时仅交付静态文件，不能视为公网验收通过。
 
 ## 回滚与清理
 

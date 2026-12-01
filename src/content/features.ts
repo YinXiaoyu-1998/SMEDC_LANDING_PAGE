@@ -3,7 +3,7 @@ import type { dimensions } from "./feature-image-dimensions";
 
 export const reportSample = {
   url: "/samples/weekly-report.html",
-  period: "2026 年 11 月 16–22 日"
+  period: "2026 年 7 月 20–26 日 · 模拟数据"
 };
 
 export type FeatureImage = {
@@ -55,21 +55,18 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
     features: [
       {
         id: "reports",
-        title: "多店经营周报",
-        description: "经营会前先看哪些门店值得借鉴、哪些要复盘，再把收入变化追到餐段、档口和菜品。",
+        title: "企业全景驾驶舱",
+        description: "按周或月查看全店六项指标，点进一家店，追到餐段、菜品和顾客评价。",
         visuals: [
-          image("weekly-report-preview.webp", "经营顾问反馈", "新版周报的经营顾问反馈和逐店分析", {
-            reportRoute: "#/alpha/priorities"
+          image("weekly-report-preview.webp", "经营建议", "从实际数值、经营判断追到下一步行动", {
+            reportRoute: "#/alpha/advice/0"
           }),
-          image("report-quadrant.webp", "门店四象限", "按增长和经营表现对照门店分布的四象限", {
-            reportRoute: "#/alpha/chart/2"
+          image("report-quadrant.webp", "门店经营", "查看单店六项指标、餐段和菜品结构", {
+            reportRoute: "#/alpha/store/0"
           }),
-          image(
-            "report-attribution.webp",
-            "档口归因的数据说明",
-            "新版周报说明本期可用数据与档口归因的覆盖范围",
-            { reportRoute: "#/alpha/chart/13" }
-          )
+          image("report-attribution.webp", "顾客声音", "云形词云按独立评价数展示，可查看词语依据", {
+            reportRoute: "#/alpha/reviews/all"
+          })
         ]
       },
       {
@@ -220,13 +217,13 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
         id: "automation",
         title: "企业自动任务",
         description:
-          "用指定电脑定时执行每日数据入库、评价处理和经营周报，并查看执行状态。可按门店和渠道处理评价，或按门店分组汇总整周经营数据。",
+          "用指定电脑定时执行每日数据入库、评价处理和企业全景驾驶舱，并查看执行状态。可按门店和渠道处理评价，或按门店分组汇总整周经营数据。",
         visuals: [
           image("workflows-config.webp", "配置每日数据入库", "企业自动任务的每日入库配置"),
           image(
             "workflows-options.webp",
-            "配置评价处理与自然周周报",
-            "评价处理的门店和渠道配置，以及自然周经营周报的门店组和邮件交付配置"
+            "配置评价处理与自然周驾驶舱",
+            "评价处理的门店和渠道配置，以及企业全景驾驶舱（自然周）的门店组和邮件交付配置"
           ),
           image("workflows-status.webp", "核对最近运行", "任务运行状态与执行电脑")
         ]
