@@ -58,9 +58,14 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
         title: "企业全景驾驶舱",
         description: "按周或月查看全店六项指标，点进一家店，追到餐段、菜品和顾客评价。",
         visuals: [
-          image("weekly-report-preview.webp", "经营建议", "从实际数值、经营判断追到下一步行动", {
-            reportRoute: "#/alpha/advice/0"
-          }),
+          image(
+            "weekly-report-preview.webp",
+            "经营建议",
+            "查看经营建议简述，点击单条建议查看依据和行动",
+            {
+              reportRoute: "#/alpha/priorities"
+            }
+          ),
           image("report-quadrant.webp", "门店经营", "查看单店六项指标、餐段和菜品结构", {
             reportRoute: "#/alpha/store/0"
           }),
