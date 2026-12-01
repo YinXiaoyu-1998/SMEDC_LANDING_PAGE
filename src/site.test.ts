@@ -11,16 +11,18 @@ const inlineScript = /<script(?![^>]*\bsrc=)[^>]*>/i;
 describe("public marketing page", () => {
   it("keeps contact, report and guide entry points without inline code", async () => {
     const html = await read("index.html");
-    expect(html).toContain("<title>企业智脑｜生意在店里，功夫在细处</title>");
-    expect(html).toContain('property="og:title" content="企业智脑｜生意在店里，功夫在细处"');
+    expect(html).toContain("<title>企业智脑｜店里的事，交给您自己的 AI</title>");
+    expect(html).toContain('property="og:title" content="企业智脑｜店里的事，交给您自己的 AI"');
     expect(html).toContain('aria-label="企业智脑首页"');
-    expect(html).toMatch(/<h1\s+id="hero-title"[^>]*>\s*让你的智能体，/);
+    expect(html).toMatch(/<h1\s+id="hero-title"[^>]*>\s*店里的事，/);
+    // Owner language, not system jargon.
+    expect(html).not.toMatch(/归集|溯源|经营推演|理论耗用|收档余量|本轮自动回复/);
     const registerLinks = html.match(
       /href="https:\/\/app\.smedatacenter\.xyz\/register"[^>]*>\s*注册/g
     );
     expect(registerLinks).toHaveLength(2);
     expect(html).toMatch(
-      /<a\b[^>]*href="\/assets\/ledger-real-sample\.webp"[^>]*data-open-image="每日台账成品节选"/
+      /<a\b[^>]*href="\/assets\/ledger-real-sample\.webp"[^>]*data-open-image="台账长什么样"/
     );
     expect(html).toContain('src="/assets/ledger-table-preview.webp"');
     expect(html).toMatch(/<option value="detail">放大查看<\/option>/);
@@ -34,7 +36,7 @@ describe("public marketing page", () => {
     expect(html).toContain('href="tel:18514577162"');
     expect(html).toContain('href="mailto:consyinxy@gmail.com?subject=');
     expect(html).toContain('href="/guides/automation-user-guide.html"');
-    expect(html).toContain("查看定时任务指南");
+    expect(html).toContain("定时任务怎么设");
     expect(html).not.toContain("企业智脑界面 · 模拟数据");
     expect(html).not.toContain("完全 AI 原生接入示意 · 登录由您确认");
     expect(html).not.toContain("营业报表里有收入");
@@ -74,17 +76,17 @@ describe("public marketing page", () => {
     const catalogue = html.indexOf('id="features"');
     expect(flow).toBeGreaterThan(html.indexOf('id="hero-title"'));
     expect(catalogue).toBeGreaterThan(flow);
-    expect(html).toMatch(/href="#combined-work"[^>]*>\s*看它怎么算/);
+    expect(html).toMatch(/href="#combined-work"[^>]*>\s*看它怎么算账/);
     const diagram = html.slice(flow, catalogue);
     for (const fact of [
       "records-beef",
       "records-labor",
-      "理论耗用 48 公斤",
-      "备足 27 公斤",
+      "用掉 48 公斤",
+      "备到 27 公斤",
       "12.5%",
-      "每工时 135 → 105 元",
-      "客户原评",
-      "本轮自动回复"
+      "一小时 135 → 105 元",
+      "客人原话",
+      "自动回复"
     ]) {
       expect(diagram).toContain(fact);
     }
@@ -111,11 +113,11 @@ describe("public marketing page", () => {
       html.indexOf('class="story-result review-slip"'),
       html.indexOf('id="combined-work"')
     );
-    expect(reviews.match(/把万达店加入自动回复名单/g)).toHaveLength(1);
+    expect(reviews.match(/万达店的评价，以后自动回/g)).toHaveLength(1);
     expect(reviews).toContain("自动回复已开启");
     expect(reviews.match(/class="auto-answer"/g)).toHaveLength(3);
     for (const rating of [5, 2.5, 3.5]) {
-      expect(reviews).toContain(`${rating} / 5 星`);
+      expect(reviews).toContain(`${rating} 星`);
     }
     expect(reviews.match(/class="half"/g)).toHaveLength(2);
     expect(html).not.toMatch(/示例假设牛肉|由门店负责人审阅后决定是否发布|需要人工确认/);

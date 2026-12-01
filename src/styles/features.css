@@ -51,9 +51,9 @@
 
   .feature {
     display: grid;
-    grid-template-columns: minmax(200px, 1fr) minmax(0, 2.45fr);
+    grid-template-columns: minmax(240px, 1.12fr) minmax(0, 2.35fr);
     align-items: start;
-    gap: clamp(24px, 5vw, 74px);
+    gap: clamp(24px, 4.4vw, 64px);
     padding-block: clamp(31px, 5.3vw, 75px);
     border-bottom: 1px solid var(--line);
   }
@@ -61,13 +61,19 @@
   .feature-copy h3 {
     font-size: clamp(23px, 2.5vw, 34px);
     text-wrap: pretty;
-    line-height: 1.35;
-    margin-bottom: 13px;
+    line-height: 1.4;
+    margin-bottom: 14px;
+  }
+
+  .feature-copy > p {
+    font-size: 17px;
+    line-height: 1.95;
+    text-wrap: pretty;
   }
 
   .feature-copy .feature-detail {
-    margin-top: 18px;
-    font-size: 14px;
+    margin-top: 20px;
+    font-size: 14.5px;
   }
 
   .feature-copy .text-link {
@@ -131,8 +137,9 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 2px 14px;
-    padding: 8px 1px 0;
-    font-size: 13px;
+    padding: 10px 1px 0;
+    font-size: 14px;
+    line-height: 1.6;
     color: var(--caption-ink);
   }
 
@@ -208,19 +215,21 @@
     border: 1px solid var(--agent-rule);
     border-radius: 5px;
     background: var(--agent-surface);
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .agent-example figcaption {
-    padding: 11px 16px;
+    padding: 12px 16px;
     border-bottom: 1px solid var(--agent-rule-soft);
     color: var(--ink);
+    font-size: 14.5px;
     font-weight: 600;
+    line-height: 1.6;
   }
 
   .agent-example-answer > span {
     color: var(--agent-label);
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .agent-example-thread {
@@ -231,9 +240,10 @@
 
   .agent-example-question {
     justify-self: end;
-    max-width: min(45ch, 96%);
-    padding: 9px 13px;
+    max-width: min(42ch, 96%);
+    padding: 10px 14px;
     border-radius: 5px;
+    line-height: 1.8;
     background: var(--agent-question);
   }
 
@@ -244,6 +254,7 @@
 
   .agent-example p {
     color: var(--ink);
+    line-height: 1.85;
   }
 
   .feature-agent-list {

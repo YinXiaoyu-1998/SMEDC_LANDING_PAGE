@@ -11,6 +11,7 @@ const traces = [
 <section class="flow-story" id="combined-work" aria-label="跨来源经营分析">
   <div class="container">
     <div class="case-picker" role="group" aria-label="选择经营案例" hidden>
+      <span class="case-picker-label">换个例子</span>
       {cases.map((item, i) => (
         <button aria-controls={`case-${item.id}`} aria-pressed={i === 0}>
           {item.label}
@@ -21,7 +22,6 @@ const traces = [
       <article class="business-case" id={`case-${item.id}`}>
         <div class="flow-heading" data-reveal>
           <div>
-            <p class="source-line">经营推演 · 示例数据</p>
             <h2>{item.title}</h2>
           </div>
           <button
@@ -50,7 +50,7 @@ const traces = [
             ))}
           </svg>
           <div class="flow-bookend flow-question">
-            <small>店长的问题</small>
+            <small>店长问</small>
             <h3>{item.question}</h3>
             <span>{item.scope}</span>
           </div>
@@ -67,7 +67,7 @@ const traces = [
             ))}
           </div>
           <div class="flow-bookend flow-answer">
-            <small>我的智能体 · 经营建议</small>
+            <small>AI 助手答</small>
             <h3>
               {item.prefix} <strong>{item.value}</strong> {item.unit}
             </h3>
@@ -75,6 +75,7 @@ const traces = [
             <span>{item.action}</span>
           </div>
         </div>
+        <p class="flow-note">上面的数字是示例，用来说明这笔账是怎么算出来的。</p>
       </article>
     ))}
   </div>
