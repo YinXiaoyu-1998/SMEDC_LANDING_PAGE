@@ -5,7 +5,7 @@ import { reportSample } from "../content/features";
 <dialog class="report-dialog" id="report-dialog" aria-labelledby="report-dialog-title">
   <div class="reader-toolbar">
     <div>
-      <h2 id="report-dialog-title">多店经营周报</h2>
+      <h2 id="report-dialog-title">企业全景驾驶舱</h2>
       <p>{reportSample.period}</p>
     </div>
     <div class="reader-actions">
@@ -13,18 +13,18 @@ import { reportSample } from "../content/features";
         独立窗口
         <img class="icon" src="/assets/arrow-up-right.svg" alt="" width="18" height="18" />
       </a>
-      <button type="button" id="close-report" aria-label="关闭周报">
+      <button type="button" id="close-report" aria-label="关闭驾驶舱">
         <img src="/assets/x.svg" width="24" height="24" alt="" />
       </button>
     </div>
   </div>
   <div class="reader-body">
     <p class="reader-status" id="report-status" role="status">
-      正在打开周报…
+      正在打开驾驶舱…
     </p>
     <iframe
       id="report-frame"
-      title="多店经营周报"
+      title="企业全景驾驶舱"
       data-src={reportSample.url}
       sandbox="allow-scripts"
       referrerpolicy="no-referrer"
