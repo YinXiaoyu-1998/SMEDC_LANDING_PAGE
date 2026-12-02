@@ -5,21 +5,23 @@ import ReviewRating from "./ReviewRating.astro";
 
 <section class="container review-story" id="review-story" aria-labelledby="review-title">
   <div data-reveal>
-    <p class="source-line">{reviewStore} · 评价示例</p>
-    <h2 id="review-title">顾客评价，AI 自动回复。</h2>
+    <h2 id="review-title">顾客的每条评价，AI 帮您回。</h2>
   </div>
   {reviewExamples.map(({ rating, review, reply }) => (
     <div class="review-exchange" data-reveal>
       <figure>
         <figcaption>
-          客户原评 <ReviewRating rating={rating} />
+          客人原话 <ReviewRating rating={rating} />
         </figcaption>
         <blockquote>{review}</blockquote>
       </figure>
       <figure>
-        <figcaption>本轮自动回复</figcaption>
+        <figcaption>自动回复</figcaption>
         <blockquote>{reply}</blockquote>
       </figure>
     </div>
   ))}
+  <p class="section-note" data-reveal>
+    门店、评价和回复都是示例。
+  </p>
 </section>

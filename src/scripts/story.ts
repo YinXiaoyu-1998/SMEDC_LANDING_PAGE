@@ -27,7 +27,7 @@ function queueReviews(timeline: gsap.core.Timeline, items: HTMLElement[]) {
   return 1.75 + items.length * 4.4;
 }
 
-function mountConversation(stage: HTMLElement) {
+function mountConversation(stage: HTMLElement, onScene: (index: number) => void) {
   const controls = stage.querySelector<HTMLElement>(".scene-controls")!;
   const choices = [...stage.querySelectorAll<HTMLButtonElement>("[data-question]")];
   const cards = [...stage.querySelectorAll<HTMLElement>(".result-frame")];
@@ -52,6 +52,7 @@ function mountConversation(stage: HTMLElement) {
     timeline = undefined;
     const card = cards[index]!;
     const phrase = choices[index]!.dataset.question!;
+    onScene(index);
     choices.forEach((choice, i) => choice.setAttribute("aria-pressed", String(i === index)));
     cards.forEach((frame, i) => {
       frame.hidden = i !== index;
@@ -163,10 +164,11 @@ function mountFlow(section: HTMLElement) {
 const stage = document.querySelector<HTMLElement>(".agent-stage");
 const picker = document.querySelector<HTMLElement>(".case-picker");
 if (stage && picker && "IntersectionObserver" in window) {
-  mountConversation(stage);
   const buttons = [...picker.querySelectorAll<HTMLButtonElement>("button")];
   const panels = [...document.querySelectorAll<HTMLElement>(".business-case")];
+  let activeCase = 0;
   function selectCase(index: number) {
+    activeCase = index;
     panels.forEach((panel, i) => {
       panel.hidden = i !== index;
     });
@@ -175,11 +177,9 @@ if (stage && picker && "IntersectionObserver" in window) {
   selectCase(0);
   panels.forEach(mountFlow);
   buttons.forEach((button, i) => button.addEventListener("click", () => selectCase(i)));
-  document.querySelector(".story-cta")?.addEventListener("click", () => {
-    const active = [...stage.querySelectorAll("[data-question]")].findIndex(
-      (button) => button.getAttribute("aria-pressed") === "true"
-    );
-    selectCase(active === 1 ? 1 : 0);
+  // The hero picker and the case picker stay on the same example.
+  mountConversation(stage, (index) => {
+    if (index < panels.length && index !== activeCase) selectCase(index);
   });
   picker.hidden = false;
 }

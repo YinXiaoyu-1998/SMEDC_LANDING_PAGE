@@ -1,7 +1,7 @@
 export const registrationUrl = "https://app.smedatacenter.xyz/register";
 
 export const navigation = [
-  { href: "#combined-work", label: "经营演示" },
+  { href: "#combined-work", label: "看例子" },
   { href: "#features", label: "功能" },
   { href: "#contact", label: "联系" }
 ];
@@ -16,16 +16,16 @@ export const agents = [
 
 export const faqs = [
   {
-    question: "需要更换现有的收银或管理系统吗？",
-    answer: "可以继续用现有系统，把导出的营业报表、收货单和企业资料汇入企业智脑。"
+    question: "要换掉现在的收银系统吗？",
+    answer: "不用。现在用的系统照常用，把导出的营业报表、收货单和公司资料存进企业智脑就行。"
   },
   {
-    question: "工作能自动进行到什么程度？",
-    answer: "可以配置每日经营数据入库、指定门店的评价自动回复，以及每周生成的企业全景驾驶舱。"
+    question: "哪些活儿能自己跑？",
+    answer: "可以让电脑每天收营业数据、自动回复指定门店的评价，每周生成企业全景驾驶舱。"
   },
   {
-    question: "费用怎么确定？",
-    answer: "按具体需求面议。先聊门店规模、想解决的工作和需要的服务方式。"
+    question: "多少钱？",
+    answer: "看您家里几家店、要做哪几件事，具体聊。先说清最想解决什么，再谈怎么算。"
   }
 ];
 

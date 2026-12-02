@@ -18,9 +18,7 @@ const item = cases[scene];
       {item.prefix} <strong>{item.value}</strong> {item.unit}
     </div>
     <p>{item.summary}</p>
-    <footer>
-      {item.id === "beef" ? "收档盘点后，按实存调整订量。" : "优先复核午市新增的 8 个工时。"}
-    </footer>
+    <footer>{item.hint}</footer>
   </div>
 ) : (
   <div class="story-result review-slip">

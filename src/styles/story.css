@@ -59,8 +59,8 @@ body:has(.story-hero) [data-reveal] {
 .opening-copy h1 {
   font-size: clamp(48px, 4.8vw, 74px);
   font-weight: 600;
-  line-height: 1.24;
-  letter-spacing: -0.055em;
+  line-height: 1.26;
+  letter-spacing: -0.028em;
 }
 .opening-copy h1 span,
 .flow-heading em {
@@ -69,9 +69,9 @@ body:has(.story-hero) [data-reveal] {
 }
 .opening-copy > p {
   font-size: clamp(16px, 1.35vw, 19px);
-  max-width: 24em;
-  line-height: 1.85;
-  margin-top: 22px;
+  max-width: 27em;
+  line-height: 1.95;
+  margin-top: 24px;
 }
 .opening-links {
   display: flex;
@@ -120,7 +120,7 @@ body:has(.story-hero) [data-reveal] {
 }
 .stage-caption {
   padding: 4px 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: #36291f;
   background: #fff8eeed;
   border-radius: 16px;
@@ -172,7 +172,7 @@ body:has(.story-hero) [data-reveal] {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .story-result header,
 .mini-slip header {
@@ -192,7 +192,7 @@ body:has(.story-hero) [data-reveal] {
   color: #6c5c50;
 }
 .slip-key {
-  margin: 6px 0 9px;
+  margin: 8px 0 11px;
   font-size: 20px;
 }
 .slip-key strong,
@@ -321,9 +321,9 @@ body:has(.story-hero) [data-reveal] {
 }
 .auto-answer {
   margin-top: 9px;
-  padding: 7px 10px 8px;
-  border-left: 2px solid #bc7d5d;
-  border-radius: 0 7px 7px 0;
+  padding: 8px 11px 9px;
+  border: 1px solid #ecd6c0;
+  border-radius: 5px;
   background: #fcf0e4;
 }
 .auto-answer b {
@@ -354,13 +354,6 @@ body:has(.story-hero) [data-reveal] {
   justify-content: center;
   align-items: end;
   gap: clamp(16px, 3vw, 44px);
-}
-.source-line {
-  color: var(--chili);
-  font-size: 13px;
-  font-weight: 650;
-  margin-bottom: 9px;
-  letter-spacing: 0.08em;
 }
 .flow-heading h2 {
   font-size: clamp(34px, 3.7vw, 56px);
@@ -404,7 +397,7 @@ body:has(.story-hero) [data-reveal] {
 .flow-map {
   position: relative;
   display: grid;
-  grid-template-columns: 20% 48% 23%;
+  grid-template-columns: 22% 50% 23%;
   justify-content: space-between;
   align-items: center;
   margin-top: 38px;
@@ -446,12 +439,12 @@ body:has(.story-hero) [data-reveal] {
   border: 1px solid #dfd3c3;
   border-radius: 15px;
   box-shadow: var(--ticket-shadow);
-  padding: 20px clamp(14px, 1.8vw, 27px);
+  padding: 20px clamp(13px, 1.5vw, 22px);
   transition: transform 0.8s var(--ease);
 }
 .flow-bookend small {
   color: #775d4c;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .flow-bookend h3 {
@@ -487,9 +480,10 @@ body:has(.story-hero) [data-reveal] {
   transition-delay: 0.24s;
 }
 .mini-slip p {
-  margin-top: 7px;
-  color: #574638;
+  margin-top: 8px;
+  color: #4a3c30;
   font-size: 15px;
+  line-height: 1.75;
 }
 .mini-slip strong {
   color: var(--chili);
@@ -518,6 +512,7 @@ body:has(.story-hero) [data-reveal] {
 
 .case-picker {
   display: flex;
+  align-items: center;
   justify-content: center;
   gap: 4px;
   width: fit-content;
@@ -526,6 +521,11 @@ body:has(.story-hero) [data-reveal] {
   border-radius: 24px;
   border: 1px solid #d6c9b6;
   background: #fffaf4;
+}
+.case-picker-label {
+  padding: 0 6px 0 12px;
+  color: #7a6552;
+  font-size: 13px;
 }
 .case-picker button {
   border: 0;
@@ -556,7 +556,8 @@ body:has(.story-hero) [data-reveal] {
   justify-content: center;
 }
 .mini-slip > strong {
-  font-size: 14px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 .review-story {
   padding-block: clamp(40px, 6vw, 84px);
@@ -568,12 +569,13 @@ body:has(.story-hero) [data-reveal] {
   margin-top: 26px;
 }
 .review-exchange figure {
-  padding: 22px clamp(18px, 3vw, 40px);
-  border-left: 2px solid #bfae96;
+  padding: 24px clamp(18px, 2.4vw, 32px);
+  border: 1px solid #e0d6c6;
+  border-radius: 4px;
   background: #faf7f1;
 }
 .review-exchange figure:last-child {
-  border-color: var(--chili);
+  border-color: #e3c6b4;
   background: #fcf2e9;
 }
 .review-exchange figcaption {
@@ -582,12 +584,31 @@ body:has(.story-hero) [data-reveal] {
   font-size: 14px;
 }
 .review-exchange blockquote {
-  margin: 12px 0 0;
-  line-height: 1.9;
+  margin: 14px 0 0;
+  font-size: 16.5px;
+  line-height: 1.95;
 }
 @media (max-width: 840px) {
   .review-exchange {
     grid-template-columns: 1fr;
+  }
+}
+.flow-note,
+.section-note {
+  max-width: 46em;
+  margin-top: 22px;
+  color: #6f5e4f;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.section-note {
+  margin-top: 26px;
+  padding-top: 14px;
+  border-top: 1px solid #e2d8c8;
+}
+@media (max-width: 840px) {
+  .flow-note {
+    margin-top: 16px;
   }
 }
 .features .feature-directory {

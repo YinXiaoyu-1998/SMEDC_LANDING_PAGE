@@ -7,7 +7,7 @@
   :root {
     --paper: #ffffff;
     --ink: #22211f;
-    --muted: #68645e;
+    --muted: #5c5851;
     --line: #d4d0c8;
     --red: #a62924;
     --red-hover: #c13830;
@@ -58,7 +58,7 @@
     --hero-mobile-light: rgb(24 20 17 / 43%);
     color: var(--ink);
     background: var(--paper);
-    font: 16px/1.75 var(--sans);
+    font: 16px/1.8 var(--sans);
     font-synthesis: none;
     scroll-behavior: smooth;
   }
@@ -110,8 +110,8 @@
   }
   h2 {
     font-size: clamp(34px, 4.3vw, 56px);
-    line-height: 1.35;
-    letter-spacing: -0.035em;
+    line-height: 1.32;
+    letter-spacing: -0.02em;
   }
   h3 {
     font-size: 25px;
@@ -265,7 +265,7 @@
     font-size: clamp(56px, 6.1vw, 84px);
     font-weight: 500;
     line-height: 1.28;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.025em;
   }
   .button {
     display: inline-flex;
@@ -353,9 +353,10 @@
   }
   .choice-description {
     display: block;
-    margin-top: 6px;
+    margin-top: 8px;
     color: var(--muted);
-    font-size: 16px;
+    font-size: 17px;
+    line-height: 1.8;
   }
   .choice-arrow {
     width: 23px;
@@ -394,16 +395,20 @@
   }
   .questions summary {
     cursor: pointer;
-    padding: 20px 2px;
+    padding: 22px 2px;
     list-style-position: inside;
     font-weight: 500;
+    font-size: 17px;
+    line-height: 1.7;
   }
   .questions summary::marker {
     color: var(--red);
   }
   .questions p {
-    padding: 0 2px 22px;
-    font-size: 15px;
+    padding: 0 2px 24px;
+    font-size: 16px;
+    line-height: 1.85;
+    max-width: 42em;
   }
   .contact-section {
     position: relative;

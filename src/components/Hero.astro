@@ -16,23 +16,25 @@ import StoryResult from "./StoryResult.astro";
   <div class="container opening-grid">
     <div class="opening-copy">
       <h1 id="hero-title" data-entrance>
-        让你的智能体，
+        店里的事，
         <br />
-        读懂<span>门店生意。</span>
+        交给<span>您自己的 AI。</span>
       </h1>
-      <p data-entrance>企业智脑归集门店资料。用你自己的智能体查数据、核单据，复盘每一天的生意。</p>
+      <p data-entrance>
+        企业智脑把每天的营业额、收货单、顾客评价和公司制度都存在一个地方。您像平时那样问一句，它照着答。
+      </p>
       <div class="opening-links" data-entrance>
         <a class="story-cta" href="#combined-work">
-          看它怎么算 <span aria-hidden="true">↓</span>
+          看它怎么算账 <span aria-hidden="true">↓</span>
         </a>
         <a class="story-link" href={reportSample.url} data-open-report>
           打开驾驶舱示例
         </a>
       </div>
     </div>
-    <div class="agent-stage" role="region" aria-label="员工智能体演示">
+    <div class="agent-stage" role="region" aria-label="AI 助手演示">
       <div class="stage-caption">
-        <span class="status-dot"></span>员工智能体演示 <span>／ 示例数据</span>
+        <span class="status-dot"></span>AI 助手演示 <span>／ 示例数据</span>
       </div>
       <div class="result-stack">
         {scenes.map((_, i) => (
