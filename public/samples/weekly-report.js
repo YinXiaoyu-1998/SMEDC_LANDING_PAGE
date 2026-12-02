@@ -651,11 +651,36 @@ function renderBucketedScatter() {
 }
 function currentTrendView() {
   return (
+    trendConfig.view?.(selectedTrendGrain) ||
     (data.trend_by_grain || {})[selectedTrendGrain] || {
       entities: data.trend_entities || [{ key: "__all__", label: "全体门店", rows: data.trend }],
       note: data.trend_note || ""
     }
   );
+}
+let trendConfig = {};
+const revenueTrendFormat = {
+  label: "订单营业收入",
+  axisLabel: "订单营业收入（万元）",
+  axis: fmtWan,
+  value: (value) => `${Number(value).toLocaleString("zh-CN", { maximumFractionDigits: 2 })}元`
+};
+const trendGrainAvailable = (grain) =>
+  trendConfig.grains
+    ? trendConfig.grains.includes(grain)
+    : Boolean((data.trend_by_grain || {})[grain]) || grain === data.meta.report_grain;
+function restoreTrendRange() {
+  [trendStart, trendEnd] = trendConfig.state?.ranges.get(selectedTrendGrain) || [0, null];
+}
+function configureReportTrend(config) {
+  trendConfig = config;
+  selectedTrendKey = config.store ?? config.state?.store ?? "__all__";
+  selectedTrendGrain = config.state?.grain || data.meta.report_grain || "week";
+  if (!trendGrainAvailable(selectedTrendGrain)) selectedTrendGrain = data.meta.report_grain;
+  restoreTrendRange();
+  document.getElementById("trendMethod").open = false;
+  renderTrendSelector();
+  renderTrend();
 }
 function currentTrendEntity() {
   const entities = currentTrendView().entities;
@@ -667,8 +692,12 @@ function currentTrendEntity() {
 function setTrendRange(start, end) {
   const count = (currentTrendEntity().rows || []).length;
   if (!count) return;
-  trendStart = Math.max(0, Math.min(Math.round(start), count - 1));
-  trendEnd = Math.max(trendStart, Math.min(Math.round(end), count - 1));
+  const first = Math.max(0, Math.min(Math.round(start), count - 1));
+  const last = Math.max(first, Math.min(Math.round(end), count - 1));
+  if (first === trendStart && last === trendEnd) return;
+  trendStart = first;
+  trendEnd = last;
+  trendConfig.state?.ranges.set(selectedTrendGrain, [trendStart, trendEnd]);
   renderTrend();
 }
 function renderTrendControls() {
@@ -734,159 +763,279 @@ function renderTrendControls() {
     );
   };
   navigator.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || !(currentTrendEntity().rows || []).length) return;
+    if (drag || event.button !== 0 || (currentTrendEntity().rows || []).length < 2) return;
     const mode = event.target.getAttribute("data-drag") || "select";
-    drag = { mode, anchor: boundary(event), start: trendStart, end: trendEnd };
+    drag = { id: event.pointerId, mode, anchor: boundary(event), start: trendStart, end: trendEnd };
     navigator.setPointerCapture(event.pointerId);
     event.preventDefault();
   });
-  navigator.addEventListener("pointermove", (event) => {
-    if (!drag) return;
-    const value = boundary(event);
+  const updateDrag = (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const value = boundary(event),
+      delta = value - drag.anchor;
     const count = (currentTrendEntity().rows || []).length;
-    if (drag.mode === "start") setTrendRange(Math.min(value, drag.end), drag.end);
-    else if (drag.mode === "end") setTrendRange(drag.start, Math.max(drag.start, value - 1));
+    if (drag.mode === "start") setTrendRange(Math.min(drag.start + delta, drag.end), drag.end);
+    else if (drag.mode === "end") setTrendRange(drag.start, Math.max(drag.start, drag.end + delta));
     else if (drag.mode === "pan") {
-      const offset = Math.max(-drag.start, Math.min(value - drag.anchor, count - 1 - drag.end));
+      const offset = Math.max(-drag.start, Math.min(delta, count - 1 - drag.end));
       setTrendRange(drag.start + offset, drag.end + offset);
     } else setTrendRange(Math.min(value, drag.anchor), Math.max(value, drag.anchor) - 1);
-  });
-  const endDrag = () => {
-    drag = null;
   };
-  navigator.addEventListener("pointerup", endDrag);
+  navigator.addEventListener("pointermove", updateDrag);
+  const endDrag = (event) => {
+    if (event.pointerId === drag?.id) drag = null;
+  };
+  navigator.addEventListener("pointerup", (event) => {
+    updateDrag(event);
+    endDrag(event);
+  });
   navigator.addEventListener("pointercancel", endDrag);
   navigator.addEventListener("lostpointercapture", endDrag);
 }
+const trendBarColors = { normal: colors.yellowFill, low: colors.minimum, high: colors.maximum };
+const trendValuePresent = (value) =>
+  value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
 function trendExtremes(values) {
   const min = Math.min(...values),
     max = Math.max(...values);
   return (value) =>
     min === max ? "normal" : value === min ? "low" : value === max ? "high" : "normal";
 }
-const trendBarColors = { normal: colors.yellowFill, low: colors.minimum, high: colors.maximum };
-const trendValuePresent = (value) => value !== null && value !== undefined && value !== "";
-function renderTrendNavigator(rows, currentField, priorField) {
-  const el = document.getElementById("trendNavigator");
-  const root = svg("svg", {
-    viewBox: "0 0 1120 64",
-    preserveAspectRatio: "none",
-    "aria-hidden": "true"
-  });
-  root.appendChild(
-    svg("rect", {
-      x: 0,
-      y: 0,
-      width: 1120,
-      height: 64,
-      rx: 6,
-      fill: "#f4f7fa",
-      "data-drag": "select"
-    })
-  );
-  const max = Math.max(
-    1,
-    ...rows.flatMap((row) => [Number(row[currentField] || 0), Number(row[priorField] || 0)])
-  );
-  if (weeklyDashboard) {
-    const width = 1120 / rows.length;
-    const currentValues = rows
-      .map((row) => row[currentField])
-      .filter(trendValuePresent)
-      .map(Number);
-    const extreme = trendExtremes(currentValues);
-    rows.forEach((row, index) => {
-      if (!trendValuePresent(row[currentField])) return;
-      const value = Number(row[currentField]);
-      const height = Math.max(0, (value / max) * 48);
-      root.appendChild(
-        svg("rect", {
-          x: (index + 0.15) * width,
-          y: 56 - height,
-          width: width * 0.7,
-          height,
-          fill: trendBarColors[extreme(value)],
-          "pointer-events": "none"
-        })
-      );
+function trendValueScale(rows, fields, top, bottom) {
+  const values = rows
+    .flatMap((row) => fields.map((field) => row[field]))
+    .filter(trendValuePresent)
+    .map(Number);
+  const roundUp = (value) => {
+    if (!value) return 0;
+    const step = 10 ** Math.floor(Math.log10(value)) / 2;
+    return Math.ceil(value / step) * step;
+  };
+  const min = -roundUp(Math.max(0, ...values.map((value) => -value)));
+  const max = roundUp(Math.max(0, ...values)) || (min === 0 ? 1 : 0);
+  const y = (value) => bottom - ((Number(value) - min) / (max - min)) * (bottom - top);
+  return { min, max, y, hasValues: Boolean(values.length) };
+}
+function drawTrendSeries(
+  root,
+  rows,
+  { x, y, barWidth, fields, bars, format, compact = false, navigator = false }
+) {
+  const [currentField, priorField] = fields;
+  const points = (field) =>
+    rows.flatMap((row, i) =>
+      trendValuePresent(row[field])
+        ? [{ x: x(i), y: y(row[field]), row, value: Number(row[field]), i }]
+        : []
+    );
+  const currentBars = new Map();
+  const lastLabel = (point, value, offset, color, anchor = "middle") => {
+    const label = svg("text", {
+      x: point.x,
+      y: point.y + offset,
+      "text-anchor": anchor,
+      "font-size": "11",
+      fill: color,
+      "font-weight": "800"
     });
+    label.textContent = format.axis(value);
+    root.appendChild(label);
+  };
+  if (bars) {
+    const current = points(currentField);
+    const extreme = trendExtremes(current.map((point) => point.value));
+    const baseline = y(0);
+    current.forEach((point) => {
+      const level = extreme(point.value);
+      const bar = svg("rect", {
+        x: point.x - barWidth / 2,
+        y: Math.min(baseline, point.y),
+        width: barWidth,
+        height: Math.abs(baseline - point.y),
+        fill: trendBarColors[level],
+        ...(navigator ? { "pointer-events": "none" } : { "fill-opacity": 0.62 }),
+        "data-trend-current-bar": level
+      });
+      currentBars.set(point.i, bar);
+      root.appendChild(bar);
+    });
+    if (!compact && current.length)
+      lastLabel(current.at(-1), current.at(-1).value, -9, colors.yellow);
   }
-  (weeklyDashboard ? [priorField] : [currentField, priorField]).forEach((field, series) => {
-    let segment = [];
-    const flush = () => {
-      if (segment.length)
-        root.appendChild(
-          svg("polyline", {
-            points: segment.join(" "),
-            fill: "none",
-            stroke: colors.yellow,
-            "stroke-width": 2,
-            ...(series ? { "stroke-dasharray": "5 4" } : {}),
-            "pointer-events": "none"
-          })
-        );
-      segment = [];
-    };
-    rows.forEach((row, index) => {
-      const value = row[field];
-      if (value === null || value === undefined || value === "") {
-        flush();
-        return;
-      }
-      segment.push(`${((index + 0.5) / rows.length) * 1120},${56 - (Number(value) / max) * 48}`);
+  const series = bars ? [priorField] : fields;
+  series.forEach((field) => {
+    const seriesPoints = points(field);
+    if (!seriesPoints.length) return;
+    const extreme = trendExtremes(seriesPoints.map((point) => point.value));
+    const segments = [];
+    seriesPoints.forEach((point) => {
+      const last = segments.at(-1);
+      if (!last || point.i !== last.at(-1).i + 1) segments.push([point]);
+      else last.push(point);
     });
-    flush();
+    segments.forEach((segment) =>
+      root.appendChild(
+        svg("polyline", {
+          points: segment.map((point) => `${point.x},${point.y}`).join(" "),
+          fill: "none",
+          stroke: colors.yellow,
+          "stroke-width": navigator ? 2 : 3,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          ...(!bars && field === priorField
+            ? { "stroke-dasharray": navigator ? "5 4" : "7 5" }
+            : {}),
+          ...(navigator ? { "pointer-events": "none" } : {})
+        })
+      )
+    );
+    if (navigator) return;
+    seriesPoints.forEach((point, i) => {
+      const level = extreme(point.value);
+      if (seriesPoints.length > 60 && i !== seriesPoints.length - 1 && level === "normal") return;
+      const marker = svg("circle", {
+        cx: point.x,
+        cy: point.y,
+        r: compact ? 2.4 : 5,
+        fill: trendBarColors[level],
+        stroke:
+          level === "low"
+            ? colors.minimumStroke
+            : level === "high"
+              ? colors.maximumStroke
+              : colors.yellow,
+        "stroke-width": compact ? 1.2 : 2
+      });
+      const fieldRange =
+        field === priorField ? point.row.prior_week_range : point.row.current_week_range;
+      const title = svg("title", {});
+      title.textContent = `${fieldRange || point.row.week_label} ${format.label}：${format.value(point.value)}`;
+      marker.appendChild(title);
+      root.appendChild(marker);
+      if (!compact && i === seriesPoints.length - 1)
+        lastLabel(
+          { ...point, x: point.x - 7 },
+          point.value,
+          field === priorField ? 19 : -9,
+          colors.yellow,
+          "end"
+        );
+    });
   });
-  const startX = (trendStart / rows.length) * 1120;
-  const endX = ((trendEnd + 1) / rows.length) * 1120;
-  [
-    [0, startX],
-    [endX, 1120 - endX]
-  ].forEach(([x, width]) =>
+  return currentBars;
+}
+let navigatorTrack = null;
+function renderTrendNavigator(rows, fields, format) {
+  const el = document.getElementById("trendNavigator");
+  if (rows.length < 2) {
+    el.replaceChildren();
+    el.hidden = true;
+    navigatorTrack = null;
+    return;
+  }
+  el.hidden = false;
+  const w = 1120,
+    h = 64;
+  if (navigatorTrack?.rows !== rows) {
+    const root = svg("svg", {
+      viewBox: `0 0 ${w} ${h}`,
+      preserveAspectRatio: "none",
+      "aria-hidden": "true"
+    });
     root.appendChild(
       svg("rect", {
-        x,
+        x: 0,
         y: 0,
-        width,
-        height: 64,
-        fill: "#dbe4ef",
-        opacity: 0.65,
+        width: w,
+        height: h,
+        rx: 6,
+        fill: "#f4f7fa",
         "data-drag": "select"
       })
-    )
-  );
-  root.appendChild(
-    svg("rect", {
-      x: startX,
-      y: 1,
-      width: endX - startX,
-      height: 62,
-      fill: "#2563eb",
-      "fill-opacity": 0.08,
-      stroke: "#2563eb",
-      "stroke-width": 2,
-      "data-drag": "pan",
-      cursor: "grab"
-    })
-  );
-  [
-    [startX, "start"],
-    [endX, "end"]
-  ].forEach(([x, mode]) => {
-    root.appendChild(
+    );
+    const scale = trendValueScale(rows, fields, 8, 56);
+    drawTrendSeries(root, rows, {
+      x: (index) => ((index + 0.5) / rows.length) * w,
+      y: scale.y,
+      barWidth: (w / rows.length) * 0.7,
+      fields,
+      format,
+      bars: weeklyDashboard,
+      compact: true,
+      navigator: true
+    });
+    const shade = () =>
+      root.appendChild(
+        svg("rect", { y: 0, height: h, fill: "#dbe4ef", opacity: 0.65, "data-drag": "select" })
+      );
+    const before = shade(),
+      after = shade();
+    before.setAttribute("x", 0);
+    const selection = root.appendChild(
       svg("rect", {
-        x: Math.max(0, Math.min(1104, x - 8)),
-        y: 0,
-        width: 16,
-        height: 64,
-        rx: 4,
+        y: 1,
+        height: h - 2,
         fill: "#2563eb",
-        "data-drag": mode,
-        cursor: "ew-resize"
+        "fill-opacity": 0.08,
+        stroke: "#2563eb",
+        "stroke-width": 2,
+        "data-drag": "pan"
       })
     );
+    const handle = (mode) =>
+      root.appendChild(
+        svg("rect", { y: 0, width: 16, height: h, rx: 4, fill: "#2563eb", "data-drag": mode })
+      );
+    navigatorTrack = { rows, before, after, selection, start: handle("start"), end: handle("end") };
+    el.replaceChildren(root);
+  }
+  const startX = (trendStart / rows.length) * w;
+  const endX = ((trendEnd + 1) / rows.length) * w;
+  const { before, after, selection, start, end } = navigatorTrack;
+  before.setAttribute("width", startX);
+  after.setAttribute("x", endX);
+  after.setAttribute("width", w - endX);
+  selection.setAttribute("x", startX);
+  selection.setAttribute("width", endX - startX);
+  const narrow = endX - startX < 32;
+  const startHandle = Math.max(0, Math.min(w - 32, startX - (narrow ? 16 : 8)));
+  const endHandle = Math.min(w - 16, Math.max(startHandle + 16, endX - (narrow ? 0 : 8)));
+  start.setAttribute("x", startHandle);
+  end.setAttribute("x", endHandle);
+}
+function renderTrendPreview(rows) {
+  const w = 300,
+    h = 78,
+    fields = ["current_value", "prior_value"];
+  const scale = trendValueScale(rows, fields, 8, 56);
+  if (!scale.hasValues) return null;
+  const root = svg("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": "收入趋势" });
+  const x = (index) => 8 + ((index + 0.5) * (w - 16)) / rows.length;
+  drawTrendSeries(root, rows, {
+    x,
+    y: scale.y,
+    barWidth: ((w - 16) / rows.length) * 0.66,
+    fields,
+    format: revenueTrendFormat,
+    bars: true,
+    compact: true
   });
-  el.replaceChildren(root);
+  const step = Math.max(1, Math.ceil(rows.length / 3));
+  rows.forEach((row, i) => {
+    if (i % step !== 0 && i !== rows.length - 1) return;
+    const label = svg("text", {
+      x: x(i),
+      y: 74,
+      "text-anchor": "middle",
+      "font-size": "10",
+      fill: "#657386"
+    });
+    label.textContent = String(row.current_week_range || row.week_label)
+      .slice(0, 10)
+      .replace(/^\d{4}-/, "");
+    root.appendChild(label);
+  });
+  return root;
 }
 function renderTrendSelector() {
   const select = document.getElementById("trendStoreSelect");
@@ -902,7 +1051,12 @@ function renderTrendSelector() {
   select.value = selectedTrendKey;
   select.onchange = () => {
     selectedTrendKey = select.value;
-    renderTrend();
+    if (trendConfig.state) trendConfig.state.store = selectedTrendKey;
+    if (trendConfig.changeStore) trendConfig.changeStore(selectedTrendKey);
+    else {
+      renderTrendControls();
+      renderTrend();
+    }
   };
   const grainSelect = document.getElementById("trendGrainSelect");
   grainSelect.replaceChildren();
@@ -911,7 +1065,7 @@ function renderTrendSelector() {
     ["week", "周"],
     ["month", "月"]
   ].forEach(([grain, label]) => {
-    if (!(data.trend_by_grain || {})[grain] && grain !== data.meta.report_grain) return;
+    if (!trendGrainAvailable(grain)) return;
     const option = document.createElement("option");
     option.value = grain;
     option.textContent = label;
@@ -920,8 +1074,8 @@ function renderTrendSelector() {
   grainSelect.value = selectedTrendGrain;
   grainSelect.onchange = () => {
     selectedTrendGrain = grainSelect.value;
-    trendStart = 0;
-    trendEnd = null;
+    if (trendConfig.state) trendConfig.state.grain = selectedTrendGrain;
+    restoreTrendRange();
     renderTrendSelector();
     renderTrend();
   };
@@ -931,10 +1085,27 @@ function renderTrend() {
   const el = document.getElementById("trend");
   const entity = currentTrendEntity();
   const allRows = entity.rows || [];
+  const format = trendConfig.format || revenueTrendFormat;
+  const title = trendConfig.title || "收入";
+  const units = { day: "天", week: "周", month: "个月" };
+  const basis = { day: "每日", week: "完整周", month: "完整自然月" }[selectedTrendGrain];
+  const comparisonLabel = weeklyDashboard ? "柱状＝本期，点线＝同期" : "实线＝本期，虚线＝同期";
+  document.getElementById("trendTitle").textContent = allRows.length
+    ? `最近一年${title}趋势（${allRows.length} ${units[selectedTrendGrain]}）`
+    : `${title}趋势`;
+  document.getElementById("trendMetricLabel").textContent =
+    `${basis} · ${entity.key === "__all__" ? "整体" : cleanName(entity.label)}${format.axisLabel}；${comparisonLabel}`;
+  const method = document.getElementById("trendMethod");
+  const note = [currentTrendView().note, trendConfig.note?.(entity.key)].filter(Boolean).join(" ");
+  method.hidden = !note;
+  document.getElementById("trendMethodNote").textContent = note;
   if (!allRows.length) {
-    el.replaceChildren();
-    document.getElementById("trendNavigator").replaceChildren();
+    document.getElementById("trendReadout").replaceChildren();
+    renderTrendNavigator([]);
     document.getElementById("trendControls").hidden = true;
+    const empty = document.createElement("p");
+    empty.textContent = "这项指标暂无可用历史。";
+    el.replaceChildren(empty);
     return;
   }
   trendEnd = Math.min(trendEnd ?? allRows.length - 1, allRows.length - 1);
@@ -942,21 +1113,12 @@ function renderTrend() {
   const rows = allRows.slice(trendStart, trendEnd + 1);
   const yearLabel = (field, fallback) => {
     const first = String(rows[0][field] || "").slice(0, 4);
-    const last = String(rows[rows.length - 1][field] || "").slice(11, 15);
+    const lastRange = String(rows.at(-1)[field] || "");
+    const last = lastRange.slice(11, 15) || lastRange.slice(0, 4);
     return first && last ? (first === last ? first : `${first}–${last}`) : fallback;
   };
   const currentLabel = yearLabel("current_week_range", currentTrendYear);
   const priorLabel = yearLabel("prior_week_range", yoyTrendYear);
-  const isAllStores = entity.key === "__all__";
-  const units = { day: "天", week: "周", month: "个月" };
-  const basis = { day: "每日", week: "完整周", month: "完整自然月" }[selectedTrendGrain];
-  document.getElementById("trendTitle").textContent =
-    `最近一年收入趋势（${allRows.length} ${units[selectedTrendGrain]}）`;
-  const comparisonLabel = weeklyDashboard
-    ? "柱状＝本期，点线＝同期"
-    : `实线=${currentLabel}，虚线=${priorLabel}同期`;
-  document.getElementById("trendMetricLabel").textContent =
-    `${basis} · ${isAllStores ? "整体" : cleanName(entity.label)}业务收入（万元）；${comparisonLabel}`;
   document.getElementById("trendControls").hidden = false;
   const w = 1120,
     h = 360,
@@ -964,19 +1126,18 @@ function renderTrend() {
     right = 84,
     top = 34,
     bottom = 78;
-  const hasComparisonShape = rows.some(
-    (r) =>
-      Object.prototype.hasOwnProperty.call(r, "current_net_revenue") ||
-      Object.prototype.hasOwnProperty.call(r, "prior_net_revenue")
-  );
-  const currentField = hasComparisonShape ? "current_net_revenue" : "net_revenue";
-  const priorField = "prior_net_revenue";
-  const allValues = rows.flatMap((r) => [Number(r[currentField] || 0), Number(r[priorField] || 0)]);
-  const max = Math.max(...allValues, 1);
-  const magnitude = 10 ** Math.floor(Math.log10(max));
-  const step = magnitude / 2;
-  const yMax = Math.ceil(max / step) * step;
-  const yScale = (v) => h - bottom - (Number(v || 0) / yMax) * (h - top - bottom);
+  const hasComparisonShape =
+    Boolean(trendConfig.fields) ||
+    rows.some(
+      (row) => Object.hasOwn(row, "current_net_revenue") || Object.hasOwn(row, "prior_net_revenue")
+    );
+  const fields = trendConfig.fields || [
+    hasComparisonShape ? "current_net_revenue" : "net_revenue",
+    "prior_net_revenue"
+  ];
+  const [currentField, priorField] = fields;
+  const scale = trendValueScale(rows, fields, top, h - bottom);
+  const yScale = scale.y;
   const plotWidth = w - left - right;
   const barWidth = Math.min(44, (plotWidth / rows.length) * 0.66);
   const xScale = (i) =>
@@ -985,7 +1146,7 @@ function renderTrend() {
       : left + (i / (rows.length - 1)) * plotWidth;
   const root = svg("svg", { viewBox: `0 0 ${w} ${h}` });
   [0, 0.25, 0.5, 0.75, 1].forEach((t) => {
-    const value = yMax * t;
+    const value = scale.min + (scale.max - scale.min) * t;
     const y = yScale(value);
     root.appendChild(svg("line", { x1: left, y1: y, x2: w - right, y2: y, stroke: "#e6edf3" }));
     root.appendChild(
@@ -996,128 +1157,36 @@ function renderTrend() {
         "font-size": "11",
         fill: "#657386"
       })
-    ).textContent = fmtWan(value);
+    ).textContent = format.axis(value);
   });
   root.appendChild(svg("line", { x1: left, y1: top, x2: left, y2: h - bottom, stroke: "#9aa7b5" }));
   root.appendChild(
     svg("line", { x1: left, y1: h - bottom, x2: w - right, y2: h - bottom, stroke: "#9aa7b5" })
   );
-
-  function trendPoints(field) {
-    return rows
-      .map((r, i) => {
-        const raw = r[field];
-        if (!trendValuePresent(raw)) return null;
-        const x = xScale(i);
-        const y = yScale(Number(raw || 0));
-        return [x, y, r, Number(raw || 0), i];
+  if (scale.min < 0 && scale.max > 0) {
+    root.appendChild(
+      svg("line", { x1: left, y1: yScale(0), x2: w - right, y2: yScale(0), stroke: "#9aa7b5" })
+    );
+  }
+  const currentBars = drawTrendSeries(root, rows, {
+    x: xScale,
+    y: yScale,
+    fields,
+    barWidth,
+    bars: weeklyDashboard,
+    format
+  });
+  if (!scale.hasValues) {
+    root.appendChild(
+      svg("text", {
+        x: w / 2,
+        y: (h - bottom + top) / 2,
+        "text-anchor": "middle",
+        "font-size": 16,
+        fill: "#657386"
       })
-      .filter(Boolean);
+    ).textContent = "所选范围暂无可用数据。";
   }
-  const currentBars = new Map();
-  function drawCurrentBars() {
-    const points = trendPoints(currentField);
-    const extreme = trendExtremes(points.map((point) => point[3]));
-    const baseline = yScale(0);
-    points.forEach(([x, y, , value, index]) => {
-      const level = extreme(value);
-      const bar = svg("rect", {
-        x: x - barWidth / 2,
-        y: Math.min(baseline, y),
-        width: barWidth,
-        height: Math.abs(baseline - y),
-        fill: trendBarColors[level],
-        "fill-opacity": 0.62,
-        "data-trend-current-bar": level
-      });
-      currentBars.set(index, bar);
-      root.appendChild(bar);
-    });
-    const last = points.at(-1);
-    if (last) {
-      root.appendChild(
-        svg("text", {
-          x: last[0],
-          y: last[1] - 9,
-          "text-anchor": "middle",
-          "font-size": "11",
-          fill: colors.yellow,
-          "font-weight": "800"
-        })
-      ).textContent = fmtWan(last[3]);
-    }
-  }
-  function drawTrendLine(field, color, dash, rangeField) {
-    const points = trendPoints(field);
-    if (!points.length) return;
-    const values = points.map(([, , , value]) => value);
-    const minValue = Math.min(...values),
-      maxValue = Math.max(...values);
-    const hasDistinctExtremes = points.length > 1 && minValue !== maxValue;
-    const segments = [];
-    points.forEach((point) => {
-      const last = segments[segments.length - 1];
-      if (!last || point[4] !== last[last.length - 1][4] + 1) segments.push([point]);
-      else last.push(point);
-    });
-    segments.forEach((segment) =>
-      root.appendChild(
-        svg("polyline", {
-          points: segment.map((p) => `${p[0]},${p[1]}`).join(" "),
-          fill: "none",
-          stroke: color,
-          "stroke-width": 3,
-          "stroke-linecap": "round",
-          "stroke-linejoin": "round",
-          ...(dash ? { "stroke-dasharray": dash } : {})
-        })
-      )
-    );
-    points.forEach(([x, y, r, value], i) => {
-      if (points.length > 60 && i !== points.length - 1 && value !== minValue && value !== maxValue)
-        return;
-      const isMin = hasDistinctExtremes && value === minValue;
-      const isMax = hasDistinctExtremes && value === maxValue;
-      const point = svg("circle", {
-        cx: x,
-        cy: y,
-        r: 5,
-        fill: isMin ? colors.minimum : isMax ? colors.maximum : colors.yellowFill,
-        stroke: isMin ? colors.minimumStroke : isMax ? colors.maximumStroke : color,
-        "stroke-width": 2,
-        cursor: "pointer"
-      });
-      const weekLabel = String(r.week_label || "");
-      const pointRange = String(r[rangeField] || weekLabel);
-      const title = svg("title", {});
-      title.textContent = `${pointRange} 业务收入：${fmtWan(value)}`;
-      point.appendChild(title);
-      root.appendChild(point);
-      if (i === points.length - 1) {
-        const labelY = field === priorField ? y + 19 : y - 9;
-        root.appendChild(
-          svg("text", {
-            x: x - 7,
-            y: labelY,
-            "text-anchor": "end",
-            "font-size": "11",
-            fill: color,
-            "font-weight": "800"
-          })
-        ).textContent = fmtWan(value);
-      }
-    });
-  }
-  if (weeklyDashboard) drawCurrentBars();
-  else
-    drawTrendLine(
-      currentField,
-      colors.yellow,
-      "",
-      hasComparisonShape ? "current_week_range" : "week_label"
-    );
-  if (hasComparisonShape)
-    drawTrendLine(priorField, colors.yellow, weeklyDashboard ? "" : "7 5", "prior_week_range");
 
   rows.forEach((r, i) => {
     const x = xScale(i);
@@ -1164,7 +1233,7 @@ function renderTrend() {
   }
   root.appendChild(
     svg("text", { x: left + 240, y: 19, "font-size": "11", fill: "#657386" })
-  ).textContent = weeklyDashboard ? `本期 · ${currentLabel}` : currentLabel;
+  ).textContent = `本期 · ${currentLabel}`;
   if (hasComparisonShape) {
     root.appendChild(
       svg("line", {
@@ -1190,13 +1259,12 @@ function renderTrend() {
       );
     root.appendChild(
       svg("text", { x: left + 412, y: 19, "font-size": "11", fill: "#657386" })
-    ).textContent = weeklyDashboard ? `同期 · ${priorLabel}` : `${priorLabel}同期`;
+    ).textContent = `同期 · ${priorLabel}`;
   }
   root.appendChild(
     svg("text", { x: left, y: 18, "font-size": "12", fill: "#657386", "font-weight": "700" })
-  ).textContent = "业务收入（万元）";
-  el.innerHTML = "";
-  el.appendChild(root);
+  ).textContent = format.axisLabel;
+  el.replaceChildren(root);
   const guide = svg("line", {
     x1: left,
     x2: left,
@@ -1226,9 +1294,9 @@ function renderTrend() {
   });
   const readout = document.getElementById("trendReadout");
   let activeIndex = rows.length - 1;
-  const valueText = (value) =>
-    value === null || value === undefined || value === "" ? "暂无记录" : fmtYuan(value);
-  const showIndex = (index, visible = true) => {
+  const valueText = (value) => (trendValuePresent(value) ? format.value(value) : "暂无记录");
+  const showIndex = (index, visible = true, spoken = false) => {
+    readout.setAttribute("aria-live", spoken ? "polite" : "off");
     activeIndex = Math.max(0, Math.min(rows.length - 1, index));
     const row = rows[activeIndex];
     const x = xScale(activeIndex);
@@ -1244,18 +1312,23 @@ function renderTrend() {
       const value = row[field];
       const present = trendValuePresent(value);
       markers[series].setAttribute("cx", x);
-      markers[series].setAttribute("cy", yScale(value));
+      markers[series].setAttribute("cy", yScale(present ? value : 0));
       markers[series].setAttribute("visibility", visible && present ? "visible" : "hidden");
     });
     readout.replaceChildren();
     [
-      [row.current_week_range || row.week_label, row[currentField], "本期"],
-      [row.prior_week_range, row[priorField], "同期"]
-    ].forEach(([range, value, label]) => {
+      [row.current_week_range || row.week_label, row[currentField], "本期", "current"],
+      [row.prior_week_range, row[priorField], "同期", "prior"]
+    ].forEach(([range, value, label, period]) => {
       const line = document.createElement("div");
       const dateLabel =
         range && range.slice(0, 10) === range.slice(11) ? range.slice(0, 10) : range;
-      line.textContent = `${label} ${dateLabel || "无对应日期"} · 业务收入：${valueText(value)}`;
+      const coverage = row.coverage?.[period];
+      const scope =
+        coverage?.observed != null && coverage.observed < coverage.expected
+          ? `（${coverage.observed}/${coverage.expected} 个店日）`
+          : "";
+      line.textContent = `${label} ${dateLabel || "无对应日期"} · ${format.label}：${valueText(value)}${scope}`;
       readout.appendChild(line);
     });
   };
@@ -1267,10 +1340,9 @@ function renderTrend() {
     fill: "transparent",
     tabindex: 0,
     role: "img",
-    "aria-label": "收入趋势，左右方向键逐期查看，Home 和 End 跳到首尾",
-    "data-trend-overlay": "true",
-    cursor: "crosshair",
-    "data-demo-pan-y": ""
+    "aria-label": `${format.label}趋势，左右方向键逐期查看，Home 和 End 跳到首尾`,
+    "aria-describedby": "trendReadout",
+    "data-trend-overlay": "true"
   });
   overlay.addEventListener("pointermove", (event) => {
     const bounds = root.getBoundingClientRect();
@@ -1297,7 +1369,7 @@ function renderTrend() {
     }[event.key];
     if (next === undefined) return;
     event.preventDefault();
-    showIndex(next);
+    showIndex(next, true, true);
   });
   root.appendChild(overlay);
   showIndex(rows.length - 1, false);
@@ -1310,7 +1382,7 @@ function renderTrend() {
       ? `${start.slice(0, 10)} 至 ${end.slice(11)}`
       : `${start} 至 ${end}`;
   document.getElementById("trendRangeLabel").textContent =
-    `当前显示：${label}（${rows.length} ${units[selectedTrendGrain]}） · ${currentTrendView().note}`;
+    `当前显示：${label}（${rows.length} ${units[selectedTrendGrain]}）`;
   document.querySelectorAll("#trendPresets button").forEach((button) => {
     const size = Number(button.dataset.size) || allRows.length;
     button.disabled = !allRows.length;
@@ -1319,7 +1391,7 @@ function renderTrend() {
       String(trendEnd === allRows.length - 1 && rows.length === Math.min(size, allRows.length))
     );
   });
-  renderTrendNavigator(allRows, currentField, priorField);
+  renderTrendNavigator(allRows, fields, format);
 }
 function renderMixBars() {
   const rows = stores;
@@ -2298,11 +2370,10 @@ renderGaps();
       .join("")}</div>`;
   }
 
-  const grains = { day: "日", week: "周", month: "月" };
-  const windows = { day: [7, 30, 90], week: [2, 5, 16], month: [2, 6] };
   const defaultGrain = periodKey === "monthly" ? "month" : "week";
-  const historyRanges = new Map();
-  let activeGrain = defaultGrain;
+  const kpiTrendState = { ranges: new Map() };
+  const homeTrendState = { ranges: new Map() };
+  const legacyTrendState = { ranges: new Map() };
 
   function kpiComparisonNote(card) {
     if (!card) return "";
@@ -2322,394 +2393,143 @@ renderGaps();
           }`
         );
       } else if (basis?.stores < basis?.totalStores) {
-        partial.push(`${label} ${basis.stores}/${basis.totalStores} 店`);
+        partial.push(`${label}按 ${basis.stores}/${basis.totalStores} 家数据完整的门店计算`);
       }
     }
     if (partial.length) {
-      notes.unshift(
-        `图中两期各汇总当期有数据的门店。卡片涨跌按两期均完整的可比门店计算（${partial.join("，")}）`
-      );
+      notes.unshift(`趋势按各期实绩汇总。${partial.join("，")}`);
     }
     return notes.length ? notes.join("。") + "。" : "";
   }
 
-  function kpiGraphic(metric, id, slots, width, compact = false) {
-    const height = compact ? 78 : 286;
-    const inset = compact
-      ? { top: 8, right: 0, bottom: 22, left: 0 }
-      : { top: 15, right: 17, bottom: 34, left: 61 };
-    const plotWidth = width - inset.left - inset.right;
-    const plotHeight = height - inset.top - inset.bottom;
-    const values = slots
-      .flatMap((slot) => [slot.current?.[id], slot.prior?.[id]])
-      .filter(measured)
-      .map(Number);
-    const min = Math.min(0, ...values),
-      max = Math.max(0, ...values) || (min === 0 ? 1 : 0);
-    const span = max - min;
-    const stride = plotWidth / slots.length;
-    const x = (index) => inset.left + stride * (index + 0.5);
-    const y = (value) => inset.top + ((max - Number(value)) / span) * plotHeight;
-    const bottom = height - inset.bottom;
-    const barWidth = Math.max(0.35, Math.min(stride * 0.66, 45));
-    const currentValues = slots
-      .map((slot) => slot.current?.[id])
-      .filter(measured)
-      .map(Number);
-    const [lowest, highest] = [Math.min(...currentValues), Math.max(...currentValues)];
-    const extremes =
-      compact || lowest >= highest
-        ? []
-        : [
-            ["high", highest],
-            ["low", lowest]
-          ];
-    let prior = "",
-      priorMarks = "",
-      currentBars = "";
-    slots.forEach((slot, index) => {
-      const current = slot.current?.[id],
-        previous = slot.prior?.[id];
-      if (measured(current)) {
-        const barY = Math.min(y(current), y(0));
-        currentBars += `<rect class="px-history-bar" x="${x(index) - barWidth / 2}" y="${barY}" width="${barWidth}" height="${Math.max(1, Math.abs(y(current) - y(0)))}"/>`;
-      }
-      if (measured(previous)) {
-        prior += `${measured(slots[index - 1]?.prior?.[id]) ? "L" : "M"}${x(index)},${y(previous)} `;
-        if (
-          stride >= 5 ||
-          !measured(slots[index - 1]?.prior?.[id]) ||
-          !measured(slots[index + 1]?.prior?.[id])
-        ) {
-          priorMarks += `<circle class="px-history-dot" cx="${x(index)}" cy="${y(previous)}" r="${stride >= 12 ? 2.8 : 1.65}"/>`;
+  function legacyTrendView(grain) {
+    return (
+      D.trend_by_grain?.[grain] ||
+      (grain === defaultGrain
+        ? {
+            entities: D.trend_entities || [{ key: "__all__", label: "全体门店", rows: D.trend }],
+            note: D.trend_note
+          }
+        : {})
+    );
+  }
+
+  function kpiTrendRows(id, name, grain) {
+    const slots = kpiEntities[name]?.history?.[grain] || [];
+    const result = slots.map((slot) => ({
+      week_label: slot.label,
+      current_week_range: slot.currentRange,
+      prior_week_range: slot.priorRange,
+      current_value: slot.current?.[id],
+      prior_value: slot.prior?.[id],
+      coverage: { current: slot.coverage?.current?.[id], prior: slot.coverage?.prior?.[id] }
+    }));
+    if (
+      id !== "net_revenue" ||
+      result.some((row) => [row.current_value, row.prior_value].some(measured))
+    )
+      return result;
+    const source = legacyTrendView(grain).entities;
+    const legacy = source?.find((entity) => entity.key === name)?.rows;
+    return legacy?.length
+      ? legacy.map((row) => ({
+          ...row,
+          current_value: Object.hasOwn(row, "current_net_revenue")
+            ? row.current_net_revenue
+            : row.net_revenue,
+          prior_value: row.prior_net_revenue
+        }))
+      : result;
+  }
+
+  function mountTrend({ id = "net_revenue", store, state, target = "px-mount", changeStore }) {
+    mount(trendNode, target);
+    const metric = kpiCatalog[id];
+    const revenue = id === "net_revenue";
+    const currentOptions = [
+      { key: "__all__", label: "全体门店" },
+      ...rows.map((row) => ({ key: row["门店名称"], label: row["门店名称"] }))
+    ];
+    const hasKpiHistory = Object.keys(kpiEntities).length > 0;
+    const views = new Map();
+    configureReportTrend({
+      store,
+      title: revenue ? "收入" : metric.label,
+      state,
+      grains: ["day", "week", "month"].filter(
+        (grain) =>
+          hasKpiHistory ||
+          grain === defaultGrain ||
+          (revenue && legacyTrendView(grain).entities?.length)
+      ),
+      fields: ["current_value", "prior_value"],
+      changeStore,
+      note: (name) => kpiComparisonNote(kpiEntities[name]?.metrics?.[id]),
+      format: revenue
+        ? revenueTrendFormat
+        : {
+            label: metric.label,
+            axisLabel: `${metric.label}（${metric.unit}）`,
+            axis: (value) => kpiValue(metric, value, false),
+            value: (value) => kpiValue(metric, value)
+          },
+      view: (grain) => {
+        if (!views.has(grain)) {
+          const legacy = revenue ? legacyTrendView(grain) : {};
+          const options =
+            !hasKpiHistory && legacy.entities?.length ? legacy.entities : currentOptions;
+          views.set(grain, {
+            note: legacy.note,
+            entities: options.map(({ key, label }) => ({
+              key,
+              label,
+              rows: kpiTrendRows(id, key, grain)
+            }))
+          });
         }
+        return views.get(grain);
       }
     });
-    const grid = compact
-      ? []
-      : Array.from({ length: 5 }, (_, i) => min + ((max - min) * i) / 4).filter(
-          (_, i) => max !== min || !i
-        );
-    const division = Math.max(1, Math.ceil(slots.length / (compact ? 3 : width >= 600 ? 8 : 4)));
-    const ticks = slots
-      .map((slot, index) => {
-        if (index % division !== 0 && index !== slots.length - 1) return "";
-        if (index !== slots.length - 1 && slots.length - index < Math.ceil(division / 2)) return "";
-        const label = String(slot.currentRange || slot.label || "")
-          .slice(0, 10)
-          .replace(/^\d{4}-/, "");
-        const tickX = Math.max(21, Math.min(width - 23, x(index)));
-        return svgText(tickX, bottom + 19, label, 'text-anchor="middle" class="px-history-tick"');
-      })
-      .join("");
-    const gridlines = grid
-      .map((value) => {
-        const row = y(value);
-        const shortLabel =
-          metric.unit === "元" && metric.decimals === 0 && Math.abs(value) >= 10000
-            ? num(value / 10000, 1) + "万"
-            : kpiValue(metric, value, false);
-        return `<path class="px-history-grid" d="M${inset.left},${row}H${width - inset.right}"/>${svgText(inset.left - 7, row + 4, shortLabel, 'text-anchor="end" class="px-history-tick"')}`;
-      })
-      .join("");
-    const extremeMarks = extremes
-      .map(([kind, value]) => {
-        const position = slots.findIndex(
-          (slot) => measured(slot.current?.[id]) && Number(slot.current[id]) === value
-        );
-        const cx = x(position),
-          cy = y(value) - 6,
-          direction = kind === "high" ? -1 : 1;
-        return `<path class="px-history-extreme" data-kpi-extreme="${kind}" d="M${cx - 4},${cy - direction * 3}h8l-4,${direction * 7}Z"/>`;
-      })
-      .join("");
-    const marker = compact
-      ? ""
-      : `<path class="px-history-marker" data-history-marker hidden d="M0,${inset.top}V${bottom}"/>`;
-    const html = svgRoot(
-      width,
-      height,
-      metric.label + "趋势",
-      gridlines +
-        currentBars +
-        `<path class="px-history-prior" d="${prior}"/>` +
-        priorMarks +
-        marker +
-        extremeMarks +
-        ticks
-    );
-    return { html, x, left: inset.left, width, stride, extremes };
   }
+
   function kpiPage(id, name) {
-    const metric = kpiCatalog[id];
     if (
       !Object.hasOwn(kpiCatalog, id) ||
       (name !== "__all__" && !rows.some((row) => row["门店名称"] === name))
     ) {
       throw Error("Unknown KPI or store");
     }
+    const metric = kpiCatalog[id];
     const detailStore = rows.findIndex((row) => row["门店名称"] === name);
     const path =
       detailStore < 0 ? crumbs([[metric.label]]) : storeCrumbs(detailStore, [metric.label]);
-    const options = [
-      ["__all__", "全体门店"],
-      ...rows.map((row) => [row["门店名称"], row["门店名称"]])
-    ];
     const dining =
       id === "dine_in_headcount" || id === "estimated_table_turnover"
         ? diningMetrics(name === "__all__" ? null : name)
         : null;
-    const comparisonNote = kpiComparisonNote(kpiEntities[name]?.metrics?.[id]);
     shell(`${path}${heading(metric.label, name === "__all__" ? "全体门店" : name)}
-      <section class="px-history" aria-label="${metric.label}历史对比">
-        <div class="px-history-filters">
-          <label>指标 <select id="px-kpi-metric">${Object.entries(kpiCatalog)
-            .map(
-              ([key, item]) =>
-                `<option value="${key}" ${key === id ? "selected" : ""}>${item.label}</option>`
-            )
-            .join("")}</select></label>
-          <label>范围 <select id="px-kpi-store">${options.map(([key, label]) => `<option value="${esc(key)}" ${key === name ? "selected" : ""}>${esc(label)}</option>`).join("")}</select></label>
-          <div class="px-tools" role="group" aria-label="时间粒度">${Object.entries(grains)
-            .map(
-              ([key, label]) => `<button type="button" data-kpi-grain="${key}">${label}</button>`
-            )
-            .join("")}</div>
-        </div>
-        <div class="px-history-legend"><span><i></i>本期历史</span><span><i></i>去年同期</span><span>单位 ${metric.unit}</span><span id="px-kpi-extrema" hidden>▲ 最高　▼ 最低</span></div>
-        <div id="px-kpi-plot" tabindex="0" role="group" aria-label="趋势图。用左右方向键查阅各期，Home 和 End 跳到起止日期" aria-describedby="px-kpi-readout"></div>
-        <p id="px-kpi-readout" class="px-history-readout"></p>
-        ${comparisonNote ? `<p class="px-history-scope">${esc(comparisonNote)}</p>` : ""}
-        <div id="px-kpi-overview" class="px-history-overview" aria-hidden="true" hidden>
-          <div class="px-history-overview-plot"></div>
-          <div class="px-history-overview-window" data-range-drag="pan"></div>
-          <div class="px-history-overview-handle" data-range-drag="start"></div>
-          <div class="px-history-overview-handle" data-range-drag="end"></div>
-        </div>
-        <div class="px-history-filters px-history-window">
-          <div id="px-kpi-shortcuts" class="px-tools" role="group" aria-label="时间范围快捷选项"></div>
-          <label>起始 <select id="px-kpi-start"></select></label>
-          <label>结束 <select id="px-kpi-end"></select></label>
-        </div>
-        ${dining ? '<button type="button" class="px-inline-control" data-dining-detail aria-haspopup="dialog">查看本期逐日明细</button>' : ""}
-      </section>`);
+      <div class="px-trend-metric"><label>指标 <select id="px-kpi-metric" class="mini-select">${Object.entries(
+        kpiCatalog
+      )
+        .map(
+          ([key, item]) =>
+            `<option value="${key}" ${key === id ? "selected" : ""}>${item.label}</option>`
+        )
+        .join("")}</select></label></div>
+      <div id="px-mount" class="px-mounted-panel px-trend-host"></div>
+      ${dining ? '<button type="button" class="px-inline-control" data-dining-detail aria-haspopup="dialog">查看本期逐日明细</button>' : ""}`);
     bindDiningDetail(dining);
     document.getElementById("px-kpi-metric").onchange = (event) => {
       location.hash = route("kpi", event.target.value, name);
     };
-    document.getElementById("px-kpi-store").onchange = (event) => {
-      location.hash = route("kpi", id, event.target.value);
-    };
-    const plot = document.getElementById("px-kpi-plot");
-    const readout = document.getElementById("px-kpi-readout");
-    const extremaLegend = document.getElementById("px-kpi-extrema");
-    const overview = document.getElementById("px-kpi-overview");
-    const overviewPlot = overview.querySelector(".px-history-overview-plot");
-    const shortcutHost = document.getElementById("px-kpi-shortcuts");
-    const startSelect = document.getElementById("px-kpi-start");
-    const endSelect = document.getElementById("px-kpi-end");
-    const grainButtons = [...app.querySelectorAll("[data-kpi-grain]")];
-    const readoutMetric = metric.unit === "元" ? { ...metric, decimals: 2 } : metric;
-    let history = [],
-      slots = [],
-      graphic,
-      active,
-      width,
-      first,
-      last,
-      drag;
-    function inspect(index, spoken = false) {
-      const slot = slots?.[index];
-      if (!slot) return;
-      active = index;
-      readout.setAttribute("aria-live", spoken ? "polite" : "off");
-      const readSlot = (label, period, range) => {
-        const { observed, expected } = slot.coverage?.[period]?.[id] || {};
-        const coverage =
-          measured(observed) && measured(expected) && observed < expected
-            ? `（${observed}/${expected} 个店日）`
-            : "";
-        const value = slot[period]?.[id];
-        const extreme =
-          period === "current" &&
-          measured(value) &&
-          graphic.extremes.find(([, v]) => v === Number(value));
-        const extremeLabel = extreme ? (extreme[0] === "high" ? " · 区间最高" : " · 区间最低") : "";
-        return `${label} ${range} · ${kpiValue(readoutMetric, value)}${coverage}${extremeLabel}`;
-      };
-      readout.textContent = [
-        readSlot("本期", "current", slot.currentRange || slot.label),
-        readSlot("去年同期", "prior", slot.priorRange || "—")
-      ].join("　");
-      const marker = plot.querySelector("[data-history-marker]");
-      if (marker) {
-        marker.removeAttribute("hidden");
-        marker.setAttribute("transform", `translate(${graphic.x(index)})`);
+    mountTrend({
+      id,
+      store: name,
+      state: kpiTrendState,
+      changeStore: (store) => {
+        location.hash = route("kpi", id, store);
       }
-    }
-    function draw() {
-      width = Math.max(275, Math.floor(plot.clientWidth));
-      if (!slots.length) {
-        graphic = null;
-        extremaLegend.hidden = true;
-        plot.innerHTML = '<p class="px-empty">这项指标暂无可用历史。</p>';
-        readout.textContent = "";
-        return;
-      }
-      graphic = kpiGraphic(metric, id, slots, width);
-      extremaLegend.hidden = !graphic.extremes.length;
-      const anyValues = slots.some((slot) => [slot.current?.[id], slot.prior?.[id]].some(measured));
-      plot.innerHTML = anyValues ? graphic.html : '<p class="px-empty">所选范围暂无可用数据。</p>';
-      inspect(Math.min(active, slots.length - 1));
-    }
-    const clampSlot = (value) => Math.max(0, Math.min(value, history.length - 1));
-    function updateOverviewWindow() {
-      if (overview.hidden) return;
-      overview.style.setProperty("--range-start", `${(first / history.length) * 100}%`);
-      overview.style.setProperty("--range-end", `${((last + 1) / history.length) * 100}%`);
-      overview.classList.toggle(
-        "is-narrow",
-        (overview.clientWidth * (last - first + 1)) / history.length < 48
-      );
-    }
-    function drawOverview() {
-      overview.hidden = history.length < 2;
-      if (overview.hidden) return;
-      overviewPlot.innerHTML = kpiGraphic(metric, id, history, width, true).html;
-      updateOverviewWindow();
-    }
-    function showRange(begin, finish, remember = true) {
-      first = clampSlot(begin);
-      last = Math.max(first, clampSlot(finish));
-      slots = history.slice(first, last + 1);
-      if (remember && history.length > 1) historyRanges.set(activeGrain, [first, last]);
-      active = Math.max(0, slots.length - 1);
-      startSelect.value = String(first);
-      endSelect.value = String(last);
-      const preset =
-        history.length && last === history.length - 1
-          ? first === 0
-            ? 0
-            : windows[activeGrain].find((size) => first === history.length - size)
-          : undefined;
-      for (const button of shortcutHost.querySelectorAll("button")) {
-        button.setAttribute("aria-pressed", String(Number(button.dataset.recent) === preset));
-      }
-      updateOverviewWindow();
-      draw();
-    }
-    function setGrain(grain) {
-      activeGrain = grain;
-      for (const button of grainButtons) {
-        button.setAttribute("aria-pressed", String(button.dataset.kpiGrain === grain));
-      }
-      history = kpiEntities[name]?.history?.[grain] || [];
-      const rangeOptions = history
-        .map(
-          (slot, index) =>
-            `<option value="${index}">${esc(slot.currentRange || slot.label)}</option>`
-        )
-        .join("");
-      for (const select of [startSelect, endSelect]) {
-        select.innerHTML = rangeOptions;
-        select.disabled = history.length < 2;
-      }
-      shortcutHost.innerHTML = [...windows[grain], 0]
-        .map(
-          (size) =>
-            `<button type="button" data-recent="${size}" ${history.length < 2 ? "disabled" : ""}>${size ? "最近 " + size + (grain === "month" ? " 个月" : " " + (grain === "day" ? "天" : "周")) : "全年"}</button>`
-        )
-        .join("");
-      for (const button of shortcutHost.querySelectorAll("button")) {
-        button.onclick = () => {
-          const size = Number(button.dataset.recent);
-          showRange(size ? history.length - size : 0, history.length - 1);
-        };
-      }
-      showRange(...(historyRanges.get(grain) || [0, history.length - 1]), false);
-      drawOverview();
-    }
-    grainButtons.forEach((button) => {
-      button.onclick = () => setGrain(button.dataset.kpiGrain);
     });
-    startSelect.onchange = () =>
-      showRange(Number(startSelect.value), Math.max(Number(startSelect.value), last));
-    endSelect.onchange = () =>
-      showRange(Math.min(first, Number(endSelect.value)), Number(endSelect.value));
-    const pointerPosition = (event) => {
-      const bounds = overview.getBoundingClientRect();
-      return ((event.clientX - bounds.left) / bounds.width) * history.length;
-    };
-    const dragRange = (event) => {
-      if (!drag || event.pointerId !== drag.id) return;
-      const position = pointerPosition(event);
-      const { mode, anchor, start, end } = drag;
-      const delta = Math.round(position - anchor);
-      let next = [start, end];
-      if (mode === "start") next = [Math.min(start + delta, end), end];
-      else if (mode === "end") next = [start, Math.max(start, end + delta)];
-      else if (mode === "pan") {
-        const offset = Math.max(-start, Math.min(delta, history.length - 1 - end));
-        next = [start + offset, end + offset];
-      } else {
-        const slot = Math.floor(position),
-          initial = Math.floor(anchor);
-        next = [Math.min(slot, initial), Math.max(slot, initial)];
-      }
-      if (clampSlot(next[0]) !== first || clampSlot(next[1]) !== last) showRange(...next);
-    };
-    overview.onpointerdown = (event) => {
-      if (drag || event.button !== 0 || history.length < 2 || !overview.clientWidth) return;
-      const mode = event.target.closest("[data-range-drag]")?.dataset.rangeDrag || "select";
-      drag = { id: event.pointerId, mode, anchor: pointerPosition(event), start: first, end: last };
-      overview.setPointerCapture(event.pointerId);
-      if (mode === "select") dragRange(event);
-      event.preventDefault();
-    };
-    overview.onpointermove = dragRange;
-    const clearDrag = (event) => {
-      if (event.pointerId === drag?.id) drag = null;
-    };
-    overview.onpointerup = (event) => {
-      dragRange(event);
-      clearDrag(event);
-    };
-    overview.onpointercancel = overview.onlostpointercapture = clearDrag;
-    plot.onpointermove = (event) => {
-      if (!graphic || !slots.length) return;
-      const bounds = plot.getBoundingClientRect();
-      inspect(
-        Math.max(
-          0,
-          Math.min(
-            slots.length - 1,
-            Math.floor(
-              (((event.clientX - bounds.left) * graphic.width) / bounds.width - graphic.left) /
-                graphic.stride
-            )
-          )
-        )
-      );
-    };
-    plot.onkeydown = (event) => {
-      if (!slots?.length || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-      event.preventDefault();
-      const direction = {
-        ArrowLeft: active - 1,
-        ArrowRight: active + 1,
-        Home: 0,
-        End: slots.length - 1
-      }[event.key];
-      inspect(Math.max(0, Math.min(slots.length - 1, direction)), true);
-    };
-    setGrain(activeGrain);
-    dashboardObserver = new ResizeObserver(() => {
-      if (Math.max(275, Math.floor(plot.clientWidth)) !== width) {
-        draw();
-        drawOverview();
-      } else updateOverviewWindow();
-    });
-    dashboardObserver.observe(plot);
   }
 
   const summary = (text, label = `${currentLabel}判断`) =>
@@ -2750,9 +2570,6 @@ renderGaps();
     if (dashboardObserver) {
       dashboardObserver.disconnect();
       dashboardObserver = null;
-    }
-    if (app.dataset.page === "home") {
-      dashboardTrendStore = document.getElementById("trendStoreSelect")?.value || "__all__";
     }
     for (const { node, mark } of mounted) {
       mark.before(node);
@@ -3007,7 +2824,6 @@ renderGaps();
   let dashboardObserver = null;
   let dashboardTrendObserver = null;
   let dashboardHour = "__all__";
-  let dashboardTrendStore = "__all__";
   const palette = {
     teal: "#087f86",
     blue: "#426eb1",
@@ -3384,7 +3200,11 @@ renderGaps();
   const panels = STRUCTURE.dashboard.panels.filter(
     (panel) =>
       ({
-        trend: D.availability.trend,
+        trend:
+          D.availability.trend ||
+          kpiTrendRows("net_revenue", "__all__", defaultGrain).some((row) =>
+            [row.current_value, row.prior_value].some(measured)
+          ),
         ranking: rows.length,
         growth: rows.some(
           (row) =>
@@ -3464,11 +3284,7 @@ renderGaps();
       `<div class="dash-title"><h1 tabindex="-1">企业全景驾驶舱</h1><span>${periodKey === "monthly" ? "月度" : "周度"} · ${esc(dateRange("current", true))} · ${rows.length} 家门店</span></div>${content.headline ? `<div class="dash-verdict"><span>${currentLabel}判断</span><p>${esc(content.headline)}</p><a href="${route("priorities")}">看依据 →</a></div>` : ""}${cockpitCards()}<div class="dash-grid" data-demo-columns="${STRUCTURE.dashboard.desktopColumns}">${panels.map(dashPanel).join("")}</div><section class="dash-store-section"><div class="dash-section-heading"><h2>进入门店</h2></div><div class="dash-store-links">${rows.map((r, i) => `<a href="${route("store", i)}"><b>${esc(short(r["门店名称"]))}</b><span class="${r.wow_net_revenue_pct < 0 ? "px-down" : "px-up"}">${pct(r.wow_net_revenue_pct)} <i>环比</i></span><span aria-hidden="true">↗</span></a>`).join("")}</div></section>`
     );
     if (document.getElementById("dash-trend-host")) {
-      mount(trendNode, "dash-trend-host");
-      const select = document.getElementById("trendStoreSelect");
-      select.value = dashboardTrendStore;
-      if (!select.value) select.value = "__all__";
-      select.dispatchEvent(new Event("change"));
+      mountTrend({ state: homeTrendState, target: "dash-trend-host" });
       readableTrendTicks();
       dashboardTrendObserver = new MutationObserver(readableTrendTicks);
       dashboardTrendObserver.observe(document.getElementById("trend"), {
@@ -3584,13 +3400,10 @@ renderGaps();
       ["淘宝闪购／饿了么", "eleme"],
       ["京东", "jd"]
     ].map(([label, key]) => [label, row["current_" + key + "_delivery_revenue"]]);
-    const netHistory = kpiEntities[name]?.history?.[defaultGrain]?.slice(-9) || [];
-    const trendAvailable = netHistory.some((slot) =>
-      [slot.current?.net_revenue, slot.prior?.net_revenue].some(measured)
-    );
-    const trend = trendAvailable
-      ? kpiGraphic(kpiCatalog.net_revenue, "net_revenue", netHistory, 300, true).html
-      : '<p class="px-module-empty">暂无收入趋势数据</p>';
+    const netHistory = kpiTrendRows("net_revenue", name, defaultGrain).slice(-9);
+    const trend =
+      renderTrendPreview(netHistory)?.outerHTML ||
+      '<p class="px-module-empty">暂无收入趋势数据</p>';
     const { observedDays, expectedDays } = currentOrders[0] || {};
     const orderCoverage =
       observedDays < expectedDays ? ` · 覆盖 ${observedDays}/${expectedDays} 天` : "";
@@ -3608,7 +3421,7 @@ renderGaps();
       ["堂食订单结构", orderHint, route("orders", i), miniBars(orderRows, counts)],
       ["外卖渠道与费用", "各平台外卖收入", route("takeaway", i), miniBars(channelRows, revenue)],
       ["顾客声音", "本期评价提及的词语", route("reviews", i), storeWordCloud(voiceStore(i))],
-      ["收入趋势", "本期历史与去年同期", route("kpi", "net_revenue", name), trend]
+      ["收入趋势", "本期／同期", route("kpi", "net_revenue", name), trend]
     ];
     shell(`${storeCrumbs(i)}${heading(name, `${periodKey === "monthly" ? "月度" : "周度"} · ${dateRange("current", true)}`)}
       ${cockpitCards(name)}
@@ -4035,10 +3848,10 @@ renderGaps();
       return `<svg class="px-cloud-${size}" viewBox="0 0 ${width} ${height}" role="group" aria-label="评价词云">${terms}</svg>`;
     }
     if (words.length < 10 || reviewCount < 3) {
-      return `<div class="px-wordcloud px-wordcloud-sparse">${list(words)}</div><p class="px-small-note">纳入 ${reviewCount} 条去重评价。点击词条查看对应片段。</p>`;
+      return `<div class="px-wordcloud px-wordcloud-sparse">${list(words)}</div><p class="px-small-note">纳入 ${reviewCount} 条去重评价。点击词条查看完整评价。</p>`;
     }
     return `<div class="px-wordcloud">${graphic(650, 310, "desktop")}${graphic(350, 240, "mobile")}</div>
-      <p class="px-small-note">纳入 ${reviewCount} 条去重评价，字号随提及频次与可用空间变化。点击词条查看证据。</p>
+      <p class="px-small-note">纳入 ${reviewCount} 条去重评价，字号随提及频次与可用空间变化。点击词条查看完整评价。</p>
       ${detail("查看全部主题词与提及次数", list(words))}`;
   }
 
@@ -4097,16 +3910,79 @@ renderGaps();
         )}</div>${priority ? summary(priority.action, `${nextLabel}先做一件事`) : ""}<p class="px-small-note">这里给出经营解读；需要核对时，进入相应主题查看证据。相同正文已合并，不将纯评分解释成具体菜品意见。</p>`
     );
   }
+  function highlightReview(text, word, pattern) {
+    let markup = "",
+      offset = 0;
+    for (const match of text.matchAll(pattern)) {
+      const literal = match[0];
+      const kind = literal === word ? "direct" : "alias";
+      markup +=
+        esc(text.slice(offset, match.index)) +
+        `<mark data-review-match="${kind}">${esc(literal)}</mark>`;
+      offset = match.index + literal.length;
+    }
+    return markup + esc(text.slice(offset));
+  }
+
   function voiceWord(scope, id) {
     const index = Number(scope);
     const all = scope === "all";
     const words = all ? V?.words : voiceStore(index)?.words;
-    const word = words?.find((item) => item.id === id);
+    const word = words?.find((item) => item.id === id || item.legacy_id === id);
     if (!word) throw Error("Unknown review word");
     const back = ["顾客声音", route("reviews", scope)];
     const path = all ? crumbs([back, [word.label]]) : storeCrumbs(index, back, [word.label]);
-    shell(`${path}${heading(word.label, `${word.count} 条去重评价提到该词 · 展示最近 ${word.evidence.length} 条的片段`)}
-      ${word.evidence.map((item) => `<article class="px-quote-card"><div class="px-muted">${esc(item.store_name)} · ${esc(item.source)} · ${esc(item.date)}</div><blockquote class="px-review-quote">${esc(item.excerpt)}</blockquote></article>`).join("")}`);
+    const store = all ? null : rows[index]["门店名称"];
+    const reviews = [...new Set(word.review_ids || [])]
+      .map((key) => V.reviews?.[key])
+      .filter((review) => review && (all || review.store_name === store));
+    if (!reviews.length) {
+      shell(`${path}${heading(word.label, "此报告暂无可展示的完整评价。")}`);
+      return;
+    }
+    const terms = [word.label, ...(word.aliases || [])].sort((a, b) => b.length - a.length);
+    const pattern = new RegExp(
+      terms.map((term) => term.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&")).join("|"),
+      "gu"
+    );
+    const aliases = word.aliases?.length
+      ? `<p class="px-review-aliases">近义词 ${esc(word.aliases.join("、"))}</p>`
+      : "";
+    shell(`${path}${heading(word.label)}
+      <section data-review-word aria-label="匹配的完整评价">
+        <p data-review-count>${reviews.length} 条去重评价命中该词或近义词</p>${aliases}
+        <div data-review-results></div>
+        <div class="px-review-pagination">
+          <p role="status" data-review-progress></p>
+          <button type="button" class="px-inline-control" data-review-more>加载更多评价</button>
+        </div>
+      </section>`);
+    const results = app.querySelector("[data-review-results]");
+    const progress = app.querySelector("[data-review-progress]");
+    const more = app.querySelector("[data-review-more]");
+    let shown = 0;
+    function showNext() {
+      const previous = shown;
+      const batch = reviews.slice(shown, shown + 12);
+      results.insertAdjacentHTML(
+        "beforeend",
+        batch
+          .map((review) => {
+            const match = review.text.includes(word.label) ? "直接提及" : "近义表达";
+            return `<article class="px-quote-card px-review-result" tabindex="-1">
+          <div class="px-review-meta"><span>${esc(review.store_name)} · ${esc(review.source)} · ${esc(review.date)}</span><b class="px-review-match">${match}</b></div>
+          <blockquote class="px-review-quote">${highlightReview(review.text, word.label, pattern)}</blockquote>
+        </article>`;
+          })
+          .join("")
+      );
+      shown += batch.length;
+      progress.textContent = `已显示 ${shown} / ${reviews.length} 条`;
+      more.hidden = shown === reviews.length;
+      if (previous && more.hidden) results.children[previous]?.focus({ preventScroll: true });
+    }
+    more.addEventListener("click", showNext);
+    showNext();
   }
   function voiceTopic(i, id, evidence = false) {
     const s = voiceStore(i),
@@ -4120,7 +3996,7 @@ renderGaps();
     );
     if (!evidence) {
       shell(
-        `${path}${heading(t.title, voiceTone(t.tone), "VOICE / 主题解读")}${summary(t.judgment, "经营判断")}<div class="px-voice-analysis"><article><span class="px-kicker">OBSERVATION</span><h2>顾客实际说了什么</h2><p>${esc(t.observation)}</p></article><article><span class="px-kicker">NEXT ACTION</span><h2>建议怎么处理</h2><p>${esc(t.action)}</p></article></div><a class="px-evidence-link" href="${route("review-evidence", i, id)}">需要核对？查看支持这项判断的原文 →</a>`
+        `${path}${heading(t.title, voiceTone(t.tone), "VOICE / 主题解读")}${summary(t.judgment, "经营判断")}<div class="px-voice-analysis"><article><span class="px-kicker">OBSERVATION</span><h2>顾客实际说了什么</h2><p>${esc(t.observation)}</p></article><article><span class="px-kicker">NEXT ACTION</span><h2>建议怎么处理</h2><p>${esc(t.action)}</p></article></div><a class="px-evidence-link" href="${route("review-evidence", i, id)}">需要核对？查看支持这项判断的原文片段 →</a>`
       );
       return;
     }
@@ -4129,15 +4005,18 @@ renderGaps();
   }
 
   function chartPage(kind, i) {
-    const isTrend = kind === "trend",
-      node = isTrend ? trendNode : hourlyNode;
+    const isTrend = kind === "trend";
     const title = isTrend ? "收入趋势" : "全天时段收入";
     shell(
-      `${i === "all" ? crumbs([[title]]) : storeCrumbs(Number(i), [title])}${heading(title, "可使用图表中的门店与时间控件继续探索。")}<div id="px-mount" class="px-mounted-panel"></div>`
+      `${i === "all" ? crumbs([[title]]) : storeCrumbs(Number(i), [title])}${heading(title, "可使用图表中的门店与时间控件继续探索。")}<div id="px-mount" class="px-mounted-panel${isTrend ? " px-trend-host" : ""}"></div>`
     );
-    mount(node);
-    const select = document.getElementById(isTrend ? "trendStoreSelect" : "hourlyStoreSelect");
     const label = i === "all" ? "全体门店" : rows[Number(i)]["门店名称"];
+    if (isTrend) {
+      mountTrend({ state: legacyTrendState, store: i === "all" ? "__all__" : label });
+      return;
+    }
+    mount(hourlyNode);
+    const select = document.getElementById("hourlyStoreSelect");
     const opt = [...select.options].find((o) => o.textContent === label);
     if (opt) {
       select.value = opt.value;
@@ -4156,7 +4035,11 @@ renderGaps();
        "门店 → 堂食订单结构或外卖渠道与费用",
        "有同域明细时展示用餐人数、平台费用和订单状态"
      ],
-     ["顾客评价", "顾客声音 → 主题 → 引用依据", `${currentLabel}已同步评价，引用最小正文片段`]
+     [
+       "顾客评价",
+       "顾客声音 → 词云或主题",
+       `${currentLabel}已同步评价，词云提供遮盖个人信息后的完整正文，主题提供核验短引用`
+     ]
    ]
  )}`);
   }
@@ -4212,9 +4095,10 @@ renderGaps();
       else if (page === "chart") {
         const c = charts[Number(arg)];
         shell(
-          `${crumbs([["跨店经营专题", route("benchmark")], [c.title]])}${heading(c.title)}<div class="px-mounted-panel" id="px-mount"></div>`
+          `${crumbs([["跨店经营专题", route("benchmark")], [c.title]])}${heading(c.title)}<div class="px-mounted-panel${c.node === trendNode ? " px-trend-host" : ""}" id="px-mount"></div>`
         );
-        mount(c.node);
+        if (c.node === trendNode) mountTrend({ state: legacyTrendState });
+        else mount(c.node);
       } else home();
       app.dataset.page = routeRule.id;
       app.dataset.depth = routeRule.depth;
