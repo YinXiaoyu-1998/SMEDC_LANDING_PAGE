@@ -10,10 +10,10 @@ export const dimensions = {
   "ledger-table-preview.webp": [665, 384],
   "permissions-category.webp": [1090, 488],
   "permissions-grant.webp": [1090, 874],
-  "report-attribution.webp": [1280, 192],
-  "report-quadrant.webp": [1280, 961],
+  "report-attribution.webp": [1280, 550],
+  "report-quadrant.webp": [1280, 700],
   "reviews-workbook.webp": [1730, 632],
-  "weekly-report-preview.webp": [1280, 1050],
+  "weekly-report-preview.webp": [1280, 450],
   "workflows-config.webp": [1520, 1262],
   "workflows-options.webp": [1292, 2128],
   "workflows-status.webp": [1494, 596]

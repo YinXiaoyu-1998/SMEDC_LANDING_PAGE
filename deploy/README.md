@@ -12,7 +12,7 @@ PR 只运行 `Landing quality` 检查，不接触发布凭据。main 的质量�
 
 工作流使用 `smedc-landing-production` 并发组，进行中的发布不会被新提交中断。GitHub 同一并发组只保留一个等待任务，连续推送时较新的等待任务可能替换旧任务；如需每个版本都上线，应等前次发布结束再合并下一版。
 
-Astro 构建把 CSS/JS 放在 `/_astro/` 下，指南只保留 `/guides/automation-user-guide.html` 一个入口。**首次发布 Astro 版本前，必须先按主机配置流程应用本仓库的 nginx 配置并验证重载**，使 `/_astro/`、指南、首页和样例都可访问；否则静态资源会 404。自动发布只更新静态文件，不会改主机 nginx。
+Astro 构建把 CSS/JS 放在 `/_astro/` 下，指南只保留 `/guides/automation-user-guide.html` 一个入口。**新建站点或更新资源路由时，按主机配置流程应用本仓库的 nginx 配置并验证重载**，使 `/_astro/`、指南、首页和样例都可访问；否则静态资源会 404。自动发布只更新静态文件，不会改主机 nginx。
 
 ## 服务仓库接管边界
 
@@ -27,7 +27,7 @@ Astro 构建把 CSS/JS 放在 `/_astro/` 下，指南只保留 `/guides/automati
 | 类型     | 名称                      | 配置                                                            |
 | -------- | ------------------------- | --------------------------------------------------------------- |
 | Variable | `LANDING_DEPLOY_ENABLED`  | 完成服务仓接管后设为 `true`；未配置时失败关闭                   |
-| Variable | `LANDING_HOST`            | 当前主机 `39.96.66.185`，换主机须重新核实并更新 `known_hosts`   |
+| Variable | `LANDING_HOST`            | 核实目标主机与 `deploy/known_hosts` 中固定的公钥匹配            |
 | Variable | `LANDING_SSH_USER`        | 已获准的部署用户，须能写官网目录并获取 `/opt/smedc/deploy.lock` |
 | Secret   | `LANDING_SSH_PRIVATE_KEY` | 从获准的密钥管理渠道配置；GitHub 旧仓库 secret 不会自动迁移     |
 
@@ -39,7 +39,7 @@ Astro 构建把 CSS/JS 放在 `/_astro/` 下，指南只保留 `/guides/automati
 
 `deploy-remote.sh` 在主机锁内将包解压到 `/opt/smedc/marketing/releases/<full-sha>.<suffix>`，验证必需文件，记录 `release-commit.txt`，原子切换 `current` 符号链接。继续使用原官网目录，可直接接管现有页面。新回滚指针为 `/opt/smedc/marketing/previous-release`；不读写旧服务使用的 `/opt/smedc/previous-marketing-release`。两仓库并发组互不通用，所以迁移期仍共享主机锁。
 
-存在 `/opt/smedc/marketing-enabled` 标记时，事务检查公网 `version.json` 与本地产物完全一致，首页、CSS/JS/图片、公开周报可达，HTTP/www 跳转正常，未知路由和 `/readyz` 返回 404。`version.json` 为页面代码散列，`release-commit.txt` 为完整发布提交；素材也由整包 SHA-256 验证。检查失败自动恢复原 `current`，保留原回滚指针并清理本次待发布目录。没有标记时仅交付静态文件，不能视为公网验收通过。
+存在 `/opt/smedc/marketing-enabled` 标记时，事务检查公网 `version.json` 与本地产物完全一致，首页、指南、首页引用的 Astro CSS/JS、代表图片和公开驾驶舱 HTML/CSS/JS 可达，HTTP/www 跳转正常，`/api/unknown` 和 `/readyz` 返回 404。`version.json` 记录构建后首页 HTML 的 SHA-256 前 16 位，`release-commit.txt` 为完整发布提交；素材也由整包 SHA-256 验证。检查失败自动恢复原 `current`，保留原回滚指针并清理本次待发布目录。没有标记时仅交付静态文件，不能视为公网验收通过。
 
 ## 回滚与清理
 

@@ -3,7 +3,7 @@ import type { dimensions } from "./feature-image-dimensions";
 
 export const reportSample = {
   url: "/samples/weekly-report.html",
-  period: "2026 年 11 月 16–22 日"
+  period: "2026 年 7 月 20–26 日 · 模拟数据"
 };
 
 export type FeatureImage = {
@@ -55,30 +55,23 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
     features: [
       {
         id: "reports",
-        title: "多店经营周报",
-        description:
-          "开会前先看哪家店值得学、哪家得盯。收入掉了，能一层层看到是哪个餐段、哪个档口、哪道菜。",
+        title: "企业全景驾驶舱",
+        description: "按周或月查看全店六项指标，点进一家店，追到餐段、菜品和顾客评价。",
         visuals: [
           image(
             "weekly-report-preview.webp",
-            "周报开头：这周先看哪几件事",
-            "新版周报开头的经营顾问反馈和逐店分析",
-            { reportRoute: "#/alpha/priorities" }
-          ),
-          image(
-            "report-quadrant.webp",
-            "四象限：好店和要盯的店",
-            "按增长和经营表现对照门店分布的四象限",
+            "经营建议",
+            "查看经营建议简述，点击单条建议查看依据和行动",
             {
-              reportRoute: "#/alpha/chart/2"
+              reportRoute: "#/alpha/priorities"
             }
           ),
-          image(
-            "report-attribution.webp",
-            "数据说明：这周的数全不全",
-            "周报里说明本期可用数据和档口归属覆盖范围的段落",
-            { reportRoute: "#/alpha/chart/13" }
-          )
+          image("report-quadrant.webp", "门店经营", "查看单店六项指标、餐段和菜品结构", {
+            reportRoute: "#/alpha/store/0"
+          }),
+          image("report-attribution.webp", "顾客声音", "云形词云按独立评价数展示，可查看词语依据", {
+            reportRoute: "#/alpha/reviews/all"
+          })
         ]
       },
       {
@@ -230,13 +223,13 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
         id: "automation",
         title: "让它每天自己干",
         description:
-          "指定一台电脑，每天定时把数据收进来、把评价回掉、每周出一份经营周报。跑没跑成，看一眼就知道。",
+          "指定一台电脑，每天收营业数据、回复指定门店的评价，每周按门店分组生成企业全景驾驶舱。任务跑没跑成，在这里能看到。",
         visuals: [
           image("workflows-config.webp", "每天定时收数据", "企业自动任务的每日入库配置"),
           image(
             "workflows-options.webp",
-            "评价和周报也能定时",
-            "评价处理的门店和渠道配置，以及自然周经营周报的门店组和邮件交付配置"
+            "评价回复和驾驶舱都能定时",
+            "评价处理的门店和渠道配置，以及企业全景驾驶舱（自然周）的门店组和邮件交付配置"
           ),
           image("workflows-status.webp", "跑没跑成，看这里", "任务运行状态与执行电脑")
         ]
