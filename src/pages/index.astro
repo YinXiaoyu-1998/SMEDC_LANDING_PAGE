@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { productSummary } from "../content/site";
 import Hero from "../components/Hero.astro";
 import StoreScenes from "../components/StoreScenes.astro";
 import Features from "../components/Features.astro";
@@ -14,8 +15,9 @@ import "../styles/story.css";
 ---
 
 <BaseLayout
-  title="企业智脑｜店里的事，交给您自己的 AI"
-  description="企业智脑把每天的营业额、收货单、顾客评价和公司制度收在一处。用您自己的 AI 助手问一句就能查，也能在企业全景驾驶舱里按周或按月看各家店。"
+  title="企业智脑（SMEDC）｜用自己的 AI 助手查餐饮门店经营数据"
+  ogTitle="企业智脑｜店里的事，交给您自己的 AI"
+  description={productSummary}
   canonical="https://smedatacenter.xyz/"
   ogDescription="看 12 项门店和总部功能、真实界面，还能打开企业全景驾驶舱示例。"
 >

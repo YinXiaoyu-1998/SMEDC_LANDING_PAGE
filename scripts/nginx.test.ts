@@ -20,6 +20,8 @@ it("keeps the public static host separate from authenticated API and business pa
   expect(site).toContain("location = /samples/weekly-report.js");
   expect(site).toContain("location ^~ /_astro/ { try_files $uri =404; }");
   expect(site).toContain("location = /guides/automation-user-guide.html { try_files $uri =404; }");
+  for (const file of ["robots.txt", "sitemap.xml", "llms.txt"])
+    expect(site).toContain(`location = /${file} {`);
   expect(site).not.toContain("automation-user-guide.css");
   expect(site).not.toContain("automation-user-guide.js");
   expect(site).not.toContain("location = /styles.css");

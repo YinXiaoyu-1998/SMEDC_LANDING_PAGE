@@ -1,4 +1,5 @@
 ---
+import { productSummary } from "../content/site";
 import { reportSample } from "../content/features";
 import { scenes } from "../content/story";
 import StoryResult from "./StoryResult.astro";
@@ -20,9 +21,7 @@ import StoryResult from "./StoryResult.astro";
         <br />
         交给<span>您自己的 AI。</span>
       </h1>
-      <p data-entrance>
-        企业智脑把每天的营业额、收货单、顾客评价和公司制度都存在一个地方。您像平时那样问一句，它照着答。
-      </p>
+      <p data-entrance>{productSummary}</p>
       <div class="opening-links" data-entrance>
         <a class="story-cta" href="#combined-work">
           看它怎么算账 <span aria-hidden="true">↓</span>

@@ -2,40 +2,25 @@ export {};
 
 const chooser = document.getElementById("chooser");
 const panels = [...document.querySelectorAll<HTMLElement>(".route-panel")];
-const routeButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-route]")];
 const copyStatus = document.getElementById("copy-status");
 
-function chooseRoute(key: string) {
+function showLinkedRoute() {
+  const target = document.getElementById(window.location.hash.slice(1));
+  const selected = target?.closest(".route-panel");
+  for (const panel of panels) panel.hidden = panel !== selected;
+  if (chooser) chooser.hidden = Boolean(selected);
   if (copyStatus) copyStatus.textContent = "";
-  const selected = document.getElementById("route-" + key);
-  if (!selected) return;
-  panels.forEach((panel) => {
-    panel.hidden = panel !== selected;
-  });
-  if (chooser) chooser.hidden = true;
-  routeButtons.forEach((button) =>
-    button.setAttribute("aria-expanded", String(button.dataset.route === key))
-  );
-  selected.querySelector("h2")?.focus({ preventScroll: true });
-  window.scrollTo({ top: 0, behavior: "auto" });
+  if (selected && target === selected) {
+    selected.querySelector("h2")?.focus({ preventScroll: true });
+    selected.scrollIntoView();
+  } else if (target === chooser && chooser) {
+    document.getElementById("choose-title")?.focus({ preventScroll: true });
+    chooser.scrollIntoView();
+  }
 }
 
-routeButtons.forEach((button) =>
-  button.addEventListener("click", () => chooseRoute(button.dataset.route ?? ""))
-);
-
-document.querySelectorAll<HTMLButtonElement>(".change-route").forEach((button) =>
-  button.addEventListener("click", () => {
-    panels.forEach((panel) => {
-      panel.hidden = true;
-    });
-    routeButtons.forEach((button) => button.setAttribute("aria-expanded", "false"));
-    if (chooser) chooser.hidden = false;
-    if (copyStatus) copyStatus.textContent = "";
-    document.getElementById("choose-title")?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "auto" });
-  })
-);
+showLinkedRoute();
+window.addEventListener("hashchange", showLinkedRoute);
 
 document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
   button.addEventListener("click", async () => {

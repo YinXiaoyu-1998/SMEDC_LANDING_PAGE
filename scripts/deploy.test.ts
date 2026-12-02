@@ -45,6 +45,9 @@ it.each(["success", "verify-failure", "incomplete", "checksum-failure", "first-r
       for (const file of [
         "index.html",
         "version.json",
+        "robots.txt",
+        "sitemap.xml",
+        "llms.txt",
         "_astro/site.css",
         "_astro/site.js",
         "assets/hero.webp",
@@ -76,7 +79,7 @@ actual=$("${process.execPath}" -e 'process.stdout.write(require("node:crypto").c
 test "$expected" = "$actual"`,
         curl: `if [ "\${FAIL_VERIFY:-0}" = 1 ]; then exit 22; fi
 case "$*" in
-  *version.json*) cat "$TEST_ROOT/marketing/current/version.json" ;;
+  *version.json*|*robots.txt*|*sitemap.xml*|*llms.txt*) cat "$TEST_ROOT/marketing/current/$(basename "\${!#}")" ;;
   *redirect_url*) printf 'https://smedatacenter.xyz/' ;;
   *http_code*) printf 404 ;;
 esac`
