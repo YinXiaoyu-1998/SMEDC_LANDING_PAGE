@@ -2,6 +2,8 @@
 
 本仓库只管理 `smedatacenter.xyz` / `www.smedatacenter.xyz` 的静态文件及专属 nginx 配置。API、数据库、业务密钥、服务镜像和 `runtime.env` 仍由 [SME_DATA_CENTER](https://github.com/YinXiaoyu-1998/SME_DATA_CENTER) 管理。使用当前 Linux nginx 主机，不增加常驻服务或镜像仓库。
 
+生产主机安装后端运维监控后，官网 HTTPS 站点通过 `/etc/nginx/smedc-observe/server/*.conf` 写入脱敏日志。单独恢复官网配置时保留该通配引用，启用或回退监控后重新执行 `nginx -t`。
+
 ## 自动发布
 
 每次 PR 合并或提交推送到 `main`，自动运行 `Deploy landing`：调用质量工作流 → 检查、测试和构建 → 上传本次提交的静态产物 → 通过 `landing-production` 发布 → 公网校验。无需再点手动发布。
