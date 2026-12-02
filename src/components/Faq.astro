@@ -2,17 +2,23 @@
 import { faqs } from "../content/site";
 ---
 
-<section class="section faq" id="faq" aria-labelledby="faq-title">
+<section
+  class="section faq"
+  id="faq"
+  itemscope
+  itemtype="https://schema.org/FAQPage"
+  aria-labelledby="faq-title"
+>
   <div class="container faq-grid">
     <div data-reveal>
       <h2 id="faq-title">常见问题</h2>
     </div>
     <div class="questions" data-reveal>
       {faqs.map((faq) => (
-        <details>
-          <summary>{faq.question}</summary>
-          <div>
-            <p>{faq.answer}</p>
+        <details itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+          <summary itemprop="name">{faq.question}</summary>
+          <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+            <p itemprop="text">{faq.answer}</p>
           </div>
         </details>
       ))}

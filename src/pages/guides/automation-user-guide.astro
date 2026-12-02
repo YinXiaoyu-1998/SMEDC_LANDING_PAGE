@@ -19,18 +19,12 @@ import "../../styles/guide.css";
       <div class="section-label">{guideCopy.routesLabel}</div>
       <div class="routes">
         {guideChoices.map((choice) => (
-          <button
-            aria-controls={`route-${choice.key}`}
-            aria-expanded="false"
-            class="route route-choice"
-            data-route={choice.key}
-            type="button"
-          >
+          <a class="route route-choice" href={`#route-${choice.key}`}>
             <span class="number">{choice.number}</span>
             <strong>{choice.title}</strong>
             <span>{choice.description}</span>
             <b>{choice.cta}</b>
-          </button>
+          </a>
         ))}
       </div>
       <p class="note">{guideCopy.note}</p>

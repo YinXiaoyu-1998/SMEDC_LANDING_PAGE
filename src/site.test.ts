@@ -11,7 +11,7 @@ const inlineScript = /<script(?![^>]*\bsrc=)[^>]*>/i;
 describe("public marketing page", () => {
   it("keeps contact, report and guide entry points without inline code", async () => {
     const html = await read("index.html");
-    expect(html).toContain("<title>企业智脑｜店里的事，交给您自己的 AI</title>");
+    expect(html).toContain("<title>企业智脑（SMEDC）｜用自己的 AI 助手查餐饮门店经营数据</title>");
     expect(html).toContain('property="og:title" content="企业智脑｜店里的事，交给您自己的 AI"');
     expect(html).toContain('aria-label="企业智脑首页"');
     expect(html).toMatch(/<h1\s+id="hero-title"[^>]*>\s*店里的事，/);
@@ -68,6 +68,35 @@ describe("public marketing page", () => {
     expect(html).toContain('rel="icon"');
     expect(html).toContain('href="/assets/logo.png"');
     expect(html).toMatch(/<link rel="stylesheet" href="\/_astro\//);
+  });
+
+  it("publishes crawlable sources and guide routes without requiring JavaScript", async () => {
+    const home = "https://smedatacenter.xyz/";
+    const guidePath = "guides/automation-user-guide.html";
+    const [page, guide, robots, sitemap, index] = await Promise.all([
+      read("index.html"),
+      read(guidePath),
+      read("robots.txt"),
+      read("sitemap.xml"),
+      read("llms.txt")
+    ]);
+    expect(robots).toContain(`Sitemap: ${home}sitemap.xml`);
+    expect([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1])).toEqual([
+      home,
+      home + guidePath
+    ]);
+    for (const html of [page, guide]) expect(html).toContain('rel="describedby" href="/llms.txt"');
+    expect(page).toContain('itemtype="https://schema.org/FAQPage"');
+    expect(index).toContain("模拟数据");
+    const featureIds = [...page.matchAll(/<details class="feature-entry" id="([^"]+)"/g)];
+    for (const [, id] of featureIds) expect(index).toContain(`(${home}#${id})`);
+    for (const { key } of guideData.choices) {
+      expect(index).toContain(`(${home}${guidePath}#route-${key})`);
+      expect(guide).toContain(`href="#route-${key}"`);
+      const panel = guide.match(new RegExp(`<section[^>]*id="route-${key}"[^>]*>`));
+      expect(panel?.[0]).toBeDefined();
+      expect(panel?.[0]).not.toMatch(/\bhidden\b/);
+    }
   });
 
   it("renders the conversation and evidence from both operating cases before the illustrated catalogue", async () => {
