@@ -65,7 +65,7 @@ if (root) {
         try {
           await navigator.clipboard.writeText(prompt);
           if (demoStatus) {
-            demoStatus.textContent = "安装请求已复制，可发给您平时用的 AI 助手。";
+            demoStatus.textContent = "安装请求已复制，可发给您平时用的智能体。";
           }
         } catch {
           timeline.progress(1).pause();

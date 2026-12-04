@@ -57,9 +57,9 @@ body:has(.story-hero) [data-reveal] {
   padding-block: clamp(65px, 8vw, 118px) clamp(62px, 8vw, 112px);
 }
 .opening-copy h1 {
-  font-size: clamp(48px, 4.8vw, 74px);
+  font-size: clamp(46px, 4.5vw, 66px);
   font-weight: 600;
-  line-height: 1.26;
+  line-height: 1.28;
   letter-spacing: -0.028em;
 }
 .opening-copy h1 span,
@@ -605,6 +605,44 @@ body:has(.story-hero) [data-reveal] {
   margin-top: 26px;
   padding-top: 14px;
   border-top: 1px solid #e2d8c8;
+}
+.custom-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 28px;
+  padding: 16px 20px;
+  border: 1px solid #e2d8c8;
+  border-radius: 4px;
+  background: #fbf8f2;
+}
+.custom-note-label {
+  flex: 0 0 auto;
+  color: var(--chili);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+.custom-note p {
+  flex: 1 1 24em;
+  max-width: 52em;
+  color: #4a3c30;
+  font-size: 15px;
+  line-height: 1.8;
+}
+.custom-note .text-link {
+  margin-left: auto;
+  font-size: 14px;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .custom-note {
+    padding: 14px 16px;
+  }
+  .custom-note .text-link {
+    margin-left: 0;
+  }
 }
 @media (max-width: 840px) {
   .flow-note {

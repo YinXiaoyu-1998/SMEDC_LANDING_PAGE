@@ -10,7 +10,7 @@ import SetupDemo from "./SetupDemo.astro";
   <section class="feature-directory" id="features" aria-labelledby="features-title">
     <div class="container">
       <h2 id="features-title" data-reveal>
-        这些活，都能让 AI 帮您干。
+        这些活，都能让智能体帮您干。
       </h2>
       <nav aria-label="功能目录">
         {featureGroups.map((group) => (
@@ -74,7 +74,7 @@ import SetupDemo from "./SetupDemo.astro";
                   </a>
                 )}
                 {isIntegration && (
-                  <ul class="feature-agent-list" aria-label="可接入的 AI 助手示例">
+                  <ul class="feature-agent-list" aria-label="可接入的智能体示例">
                     {agents.map((agent) => (
                       <li>
                         <img src={agent.src} width="22" height="22" alt="" loading="lazy" />

@@ -127,7 +127,7 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
         id: "inspections",
         title: "门店巡检",
         description:
-          "总部定检查标准，店里填状态、打分、写两句、拍照片。也可以让 AI 照着现场照片填表，再提醒您复查哪几项。",
+          "总部定检查标准，店里填状态、打分、写两句、拍照片。也可以让智能体照着现场照片填表，再提醒您复查哪几项。",
         visuals: [
           image(
             "inspection-sheet.webp",
@@ -172,7 +172,7 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
           "门店加进名单后，新评价会自动回。照着这条评价里说的菜、服务和场景回，不是套模板。",
         visuals: [
           example(
-            `${reviewStore} · 新评价进来，AI 先回`,
+            `${reviewStore} · 新评价进来，智能体先回`,
             reviewExamples[0].review,
             reviewExamples[0].reply
           )
@@ -236,9 +236,9 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
       },
       {
         id: "integrations",
-        title: "用您自己的 AI 助手",
+        title: "用您自己的智能体",
         description:
-          "从平时用的 AI 助手发起安装，到企业智脑网页确认一次登录，之后按您的权限查资料、办事情。",
+          "从平时用的智能体发起安装，到企业智脑网页确认一次登录，之后按您的权限查资料、办事情。",
         visuals: [image("agent-login.webp", "确认登录的那一步", "企业智脑第一方设备授权确认页面")]
       }
     ]
