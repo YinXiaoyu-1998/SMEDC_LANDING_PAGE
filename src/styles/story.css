@@ -593,19 +593,6 @@ body:has(.story-hero) [data-reveal] {
     grid-template-columns: 1fr;
   }
 }
-.flow-note,
-.section-note {
-  max-width: 46em;
-  margin-top: 22px;
-  color: #6f5e4f;
-  font-size: 13px;
-  line-height: 1.7;
-}
-.section-note {
-  margin-top: 26px;
-  padding-top: 14px;
-  border-top: 1px solid #e2d8c8;
-}
 .custom-note {
   display: flex;
   flex-wrap: wrap;
@@ -642,11 +629,6 @@ body:has(.story-hero) [data-reveal] {
   }
   .custom-note .text-link {
     margin-left: 0;
-  }
-}
-@media (max-width: 840px) {
-  .flow-note {
-    margin-top: 16px;
   }
 }
 .features .feature-directory {

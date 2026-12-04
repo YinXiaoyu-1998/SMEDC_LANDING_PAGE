@@ -1,6 +1,5 @@
 ---
 import { cases } from "../content/story";
-import CustomNote from "./CustomNote.astro";
 const traces = [
   "M190 160 H218 Q230 160 230 148 V92 Q230 80 242 80 H270",
   "M190 160 H218 Q230 160 230 172 V228 Q230 240 242 240 H270",
@@ -76,12 +75,7 @@ const traces = [
             <span>{item.action}</span>
           </div>
         </div>
-        <p class="flow-note">上面的数字是示例，用来说明这笔账是怎么算出来的。</p>
       </article>
     ))}
-    <CustomNote
-      text="算账只是其中一件。企业微信接入、智能员工、定制定时任务，都可以按您店里的情况单独做。"
-      linkLabel="说说您店里还想怎么用"
-    />
   </div>
 </section>
