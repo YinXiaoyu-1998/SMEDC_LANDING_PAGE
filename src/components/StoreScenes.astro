@@ -1,11 +1,12 @@
 ---
 import { reviewExamples, reviewStore } from "../content/story";
+import CustomNote from "./CustomNote.astro";
 import ReviewRating from "./ReviewRating.astro";
 ---
 
 <section class="container review-story" id="review-story" aria-labelledby="review-title">
   <div data-reveal>
-    <h2 id="review-title">顾客的每条评价，AI 帮您回。</h2>
+    <h2 id="review-title">顾客的每条评价，智能体帮您回。</h2>
   </div>
   {reviewExamples.map(({ rating, review, reply }) => (
     <div class="review-exchange" data-reveal>
@@ -21,7 +22,8 @@ import ReviewRating from "./ReviewRating.astro";
       </figure>
     </div>
   ))}
-  <p class="section-note" data-reveal>
-    门店、评价和回复都是示例。
-  </p>
+  <CustomNote
+    text="评价能自动回，别的活也能。企业微信、智能员工、定制定时任务，可以照您的流程配。"
+    linkLabel="看看还能怎么配"
+  />
 </section>

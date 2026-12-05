@@ -11,8 +11,12 @@ const inlineScript = /<script(?![^>]*\bsrc=)[^>]*>/i;
 describe("public marketing page", () => {
   it("keeps contact, report and guide entry points without inline code", async () => {
     const html = await read("index.html");
-    expect(html).toContain("<title>企业智脑（SMEDC）｜用自己的 AI 助手查餐饮门店经营数据</title>");
-    expect(html).toContain('property="og:title" content="企业智脑｜店里的事，交给您自己的 AI"');
+    expect(html).toContain("<title>企业智脑（SMEDC）｜用自己的智能体查餐饮门店经营数据</title>");
+    expect(html).toContain('property="og:title" content="企业智脑｜店里的事，交给您的智能体"');
+    // One name for the employee's assistant: 智能体, never "AI 助手".
+    expect(html).not.toMatch(/AI 助手|AI 帮您|AI 先回|AI 自动回复/);
+    expect(html).toContain("按需定制");
+    expect(html).toContain("企业微信接入");
     expect(html).toContain('aria-label="企业智脑首页"');
     expect(html).toMatch(/<h1\s+id="hero-title"[^>]*>\s*店里的事，/);
     // Owner language, not system jargon.

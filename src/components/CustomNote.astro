@@ -1,0 +1,17 @@
+---
+interface Props {
+  text: string;
+  linkLabel: string;
+}
+
+const { text, linkLabel } = Astro.props;
+---
+
+<aside class="custom-note" data-reveal>
+  <span class="custom-note-label">按需定制</span>
+  <p>{text}</p>
+  <a class="text-link" href="#contact">
+    {linkLabel}
+    <img class="icon" src="/assets/arrow-up-right.svg" alt="" width="18" height="18" />
+  </a>
+</aside>
