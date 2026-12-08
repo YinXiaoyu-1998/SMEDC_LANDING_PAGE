@@ -2,8 +2,11 @@
 import animationSource from "../../animation/index.html?raw";
 import "../../animation/setup.css";
 
-const markup =
-  animationSource.split("<!-- setup-demo:start -->")[1]?.split("<!-- setup-demo:end -->")[0] ?? "";
+const parts = animationSource.split(/<!-- setup-demo:(start|end) -->/);
+if (parts.length !== 5 || parts[1] !== "start" || parts[3] !== "end" || !parts[2]?.trim()) {
+  throw new Error("animation/index.html must contain one nonempty setup-demo:start/end fragment.");
+}
+const markup = parts[2];
 ---
 
 <figure class="setup-demo-block" aria-labelledby="setup-demo-title">
