@@ -2,8 +2,18 @@
 import animationSource from "../../animation/index.html?raw";
 import "../../animation/setup.css";
 
-const markup =
-  animationSource.split("<!-- setup-demo:start -->")[1]?.split("<!-- setup-demo:end -->")[0] ?? "";
+const parts = animationSource.split(/<!-- setup-demo:(start|end) -->/);
+const source = "animation/index.html";
+const markers = parts.filter((_, index) => index % 2 === 1);
+for (const required of ["start", "end"]) {
+  const count = markers.filter((marker) => marker === required).length;
+  if (count !== 1)
+    throw new Error(`${source}: expected one setup-demo:${required} marker, found ${count}.`);
+}
+if (markers[0] !== "start")
+  throw new Error(`${source}: setup-demo:end appears before setup-demo:start.`);
+if (!parts[2]?.trim()) throw new Error(`${source}: the setup-demo fragment is empty.`);
+const markup = parts[2];
 ---
 
 <figure class="setup-demo-block" aria-labelledby="setup-demo-title">
