@@ -59,19 +59,23 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
         description: "按周或月查看全店六项指标，点进一家店，追到餐段、菜品和顾客评价。",
         visuals: [
           image(
-            "weekly-report-preview.webp",
-            "经营建议",
-            "查看经营建议简述，点击单条建议查看依据和行动",
-            {
-              reportRoute: "#/alpha/priorities"
-            }
+            "cockpit-home.webp",
+            "先看全店经营走势",
+            "企业全景驾驶舱总览中的六项指标、收入趋势、门店收入与经营象限",
+            { reportRoute: "#/alpha/home" }
           ),
-          image("report-quadrant.webp", "门店经营", "查看单店六项指标、餐段和菜品结构", {
-            reportRoute: "#/alpha/store/0"
-          }),
-          image("report-attribution.webp", "顾客声音", "云形词云按独立评价数展示，可查看词语依据", {
-            reportRoute: "#/alpha/reviews/all"
-          })
+          image(
+            "cockpit-store.webp",
+            "点进一家店看餐段和菜品",
+            "单店营业指标、菜品排行和餐段分布",
+            { reportRoute: "#/alpha/store/0" }
+          ),
+          image(
+            "cockpit-advice.webp",
+            "午餐少卖了，先查什么",
+            "经营建议对照两期午餐收入，列出下一步核查事项",
+            { reportRoute: "#/alpha/advice/0" }
+          )
         ]
       },
       {
@@ -130,14 +134,9 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
           "总部定检查标准，店里填状态、打分、写两句、拍照片。也可以让智能体照着现场照片填表，再提醒您复查哪几项。",
         visuals: [
           image(
-            "inspection-sheet.webp",
+            "inspection-answer.webp",
             "店里填一条检查题",
             "巡检填报页的冷藏柜食材标签检查题和现场评价"
-          ),
-          image(
-            "inspection-template.webp",
-            "总部定检查标准",
-            "巡检模板编辑器中的冷藏柜食材标签检查题"
           ),
           example(
             "拍完照，让它照着填",
@@ -159,9 +158,9 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
             { preview: "ledger-table-preview.webp" }
           ),
           image(
-            "ledger-download.webp",
-            "按门店和日期找台账",
-            "台账 PDF 下载中心的门店日期筛选和查询结果"
+            "ledger-results.webp",
+            "选中门店当天的台账",
+            "台账文件列表中三家门店的进货日期、可下载状态及预览入口"
           )
         ]
       },
@@ -201,8 +200,11 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
         title: "门店、部门、员工",
         description: "总部统一维护门店和部门。员工挂在哪个店、哪个部门，一处登记，到处都对得上。",
         visuals: [
-          image("directory-list.webp", "谁在哪个店", "员工档案里的员工、部门和所属门店列表"),
-          image("directory-edit.webp", "登记归属", "员工档案界面选择所属门店和部门")
+          image(
+            "employee-directory.webp",
+            "谁在哪个店、哪个部门",
+            "员工档案中的门店归属、集团直属人员、部门与在职状态"
+          )
         ]
       },
       {
@@ -210,8 +212,11 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
         title: "谁能看哪些资料",
         description: "按资料类别、门店范围和保密程度分权限。店长只看自己店，区域经理看自己那几片。",
         visuals: [
-          image("permissions-grant.webp", "给账号开范围", "示例账号的业务授权类别和门店范围"),
-          image("permissions-category.webp", "资料怎么分类", "权限管理中的资料类别及所需密级")
+          image(
+            "store-access.webp",
+            "给店长开放哪些资料",
+            "授权条目中勾选指定门店与允许读取的资料类别"
+          )
         ]
       }
     ]
@@ -225,13 +230,16 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
         description:
           "指定一台电脑，每天收营业数据、回复指定门店的评价，每周按门店分组生成企业全景驾驶舱。任务跑没跑成，在这里能看到。",
         visuals: [
-          image("workflows-config.webp", "每天定时收数据", "企业自动任务的每日入库配置"),
           image(
-            "workflows-options.webp",
-            "评价回复和驾驶舱都能定时",
-            "评价处理的门店和渠道配置，以及企业全景驾驶舱（自然周）的门店组和邮件交付配置"
+            "weekly-wecom.webp",
+            "把周报发到哪个群",
+            "驾驶舱企业微信交付设置中选定群聊和机器人"
           ),
-          image("workflows-status.webp", "跑没跑成，看这里", "任务运行状态与执行电脑")
+          image(
+            "weekly-receipts.webp",
+            "消息和附件送到了吗",
+            "本次投递记录显示报告期消息和 HTML 附件均已确认，收件会话为总部经营会"
+          )
         ]
       },
       {
@@ -239,7 +247,7 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
         title: "用您自己的智能体",
         description:
           "从平时用的智能体发起安装，到企业智脑网页确认一次登录，之后按您的权限查资料、办事情。",
-        visuals: [image("agent-login.webp", "确认登录的那一步", "企业智脑第一方设备授权确认页面")]
+        visuals: []
       }
     ]
   }
