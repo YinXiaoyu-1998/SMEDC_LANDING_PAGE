@@ -3,6 +3,7 @@ export const registrationUrl = "https://app.smedatacenter.xyz/register";
 export const navigation = [
   { href: "#combined-work", label: "看例子" },
   { href: "#features", label: "功能" },
+  { href: "#pricing", label: "价格" },
   { href: "#contact", label: "联系" }
 ];
 
@@ -32,8 +33,8 @@ export const faqs = [
     answer: "可以让电脑每天收营业数据、自动回复指定门店的评价，每周生成企业全景驾驶舱。"
   },
   {
-    question: "多少钱？",
-    answer: "看您家里几家店、要做哪几件事，具体聊。先说清最想解决什么，再谈怎么算。"
+    question: "同一家店开了多个外卖渠道，怎么算门店数？",
+    answer: "按双方确认纳入周报的实体门店计算。同一家店有多个渠道或多人查看，都只算一家。"
   }
 ];
 
