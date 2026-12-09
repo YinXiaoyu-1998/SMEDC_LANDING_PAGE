@@ -30,7 +30,7 @@ describe("public marketing page", () => {
     );
     expect(html).toContain('src="/assets/ledger-table-preview.webp"');
     expect(html).toMatch(/<option value="detail">放大查看<\/option>/);
-    for (const route of ["priorities", "store/0", "reviews/all"]) {
+    for (const route of ["home", "store/0", "advice/0"]) {
       expect(html).toContain(`href="/samples/weekly-report.html#/alpha/${route}"`);
     }
     expect(html).not.toContain("setup-titlebar");

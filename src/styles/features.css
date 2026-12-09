@@ -88,13 +88,8 @@
   }
 
   .feature-gallery > :only-child,
-  .feature-gallery:has(> :nth-child(3)) > :first-child,
-  .feature-gallery-integration > .feature-image {
+  .feature-gallery:has(> :nth-child(3)) > :first-child {
     grid-column: 1 / -1;
-  }
-
-  .feature-gallery-integration > .feature-image {
-    max-width: 520px;
   }
 
   .feature-gallery-ledger > :first-child {
