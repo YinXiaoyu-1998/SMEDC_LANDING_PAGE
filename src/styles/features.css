@@ -1,6 +1,3 @@
-/* Hallmark · v2.0.0 · redesign: polish · theme: existing SMEDC · genre: modern-minimal */
-/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H, give product evidence a readable scale */
-/* Hallmark · answered F15 · full-width lead images share the feature grid while paired captions use a closer gap */
 @layer landing {
   .feature-directory {
     padding-block: clamp(45px, 6vw, 82px);
@@ -296,5 +293,83 @@
     .feature-gallery {
       grid-template-columns: minmax(0, 1fr);
     }
+  }
+}
+
+#catalogue .container {
+  width: min(86%, 1260px);
+}
+#catalogue .feature-group {
+  padding-top: 48px;
+}
+#catalogue .feature-group-title {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.feature-entry {
+  border-bottom: 1px solid var(--line);
+}
+.feature-entry summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+}
+.feature-entry summary h3 {
+  font-size: clamp(17px, 1.6vw, 22px);
+  font-weight: 550;
+}
+.feature-entry summary span::after {
+  content: "+";
+  font: 24px/1 Arial;
+  color: var(--red);
+}
+.feature-entry[open] summary span::after {
+  content: "−";
+}
+.feature-entry .feature {
+  padding: 8px 0 36px;
+  border: 0;
+}
+.feature-entry .feature-image a,
+.feature-entry .agent-example {
+  border-radius: 14px;
+}
+.feature-entry .agent-example-question {
+  border-radius: 12px;
+  background: #ffebd6;
+}
+.feature-entry .feature-copy p {
+  font-size: 16px;
+  line-height: 1.8;
+}
+@media (max-width: 1120px) {
+  #catalogue .container {
+    width: 90%;
+  }
+}
+@media (max-width: 740px) {
+  #catalogue .container {
+    width: 89%;
+  }
+  #catalogue .feature-directory nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+  }
+  #catalogue .feature-group {
+    padding-top: 32px;
+  }
+  #catalogue .feature-group-title {
+    font-size: 22px;
+  }
+  .feature-entry summary {
+    padding: 15px 0;
+  }
+  .feature-entry .feature-copy p {
+    font-size: 15px;
   }
 }

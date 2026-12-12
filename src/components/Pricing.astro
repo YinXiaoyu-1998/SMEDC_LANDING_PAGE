@@ -1,167 +1,83 @@
-<section class="section pricing" id="pricing" aria-labelledby="pricing-title">
-  <div class="container">
-    <h2 id="pricing-title">服务与价格</h2>
-    <div class="price-grid">
-      <article class="plan">
-        <h3>企业全景驾驶舱</h3>
-        <p>每周经营会前，看全店表现，找出值得复盘的门店、餐段和菜品。</p>
-        <div class="rate">
-          <strong>¥4,800</strong>
-          <span>/ 企业 / 月</span>
-        </div>
-        <ul>
-          <li>覆盖 10 家以内实体门店，每周一份经营周报</li>
-          <li>店长和区域经理按权限查看，按门店计费</li>
-          <li>每月含 10 小时专属协助，可用于排错、核对数据和审报</li>
-        </ul>
-        <a class="button" href="#contact">
-          联系我，聊聊接入
-          <img class="icon" src="/assets/arrow-up-right.svg" alt="" width="20" height="20" />
-        </a>
-      </article>
-      <article class="terms">
-        <h3>接入与扩店</h3>
-        <dl>
-          <div>
-            <dt>
-              首次接入
-              <strong>
-                ¥3,000 <small>/ 企业</small>
-              </strong>
-            </dt>
-            <dd>
-              一次性收取，含 10
-              小时门店配置、约定时段的历史数据导入及首份周报核对。请自备电脑和智能体账号，并承担其使用费用。
-            </dd>
-          </div>
-          <div>
-            <dt>
-              新增门店
-              <strong>
-                ¥160 <small>/ 店 / 月</small>
-              </strong>
-            </dt>
-            <dd>从第 11 家起，双方确认后从下个账期计费。15 家店月费为 ¥5,600，20 家为 ¥6,400。</dd>
-          </div>
-          <div>
-            <dt>
-              额外人工
-              <strong>
-                ¥300 <small>/ 小时</small>
-              </strong>
-            </dt>
-            <dd>超出所含工时的专项协助，提前确认。产品故障修复由我们承担。</dd>
-          </div>
-        </dl>
-        <p class="subtotal">
-          <span>10 店首月合计</span>
-          <strong>¥7,800</strong>
+---
+import Glyph from "./Glyph.astro";
+import { plan, quote, yuan } from "../content/pricing";
+const base = quote(plan.stores);
+---
+
+<section id="pricing">
+  <div class="wrap plans">
+    <div data-reveal>
+      <h2>
+        输入门店数，
+        <br />
+        算算每月花多少
+      </h2>
+      <p>
+        每月 {yuan(plan.monthly)}，覆盖 {plan.stores} 家实体门店。
+        <br />
+        从第 {plan.stores + 1} 家起，每店每月加 {yuan(plan.extraStore)}。
+      </p>
+      <ul>
+        <li>
+          <Glyph name="check" />
+          企业全景驾驶舱，经营周报自动送达
+        </li>
+        <li>
+          <Glyph name="check" />
+          企业微信接入，经营流程按需定制
+        </li>
+        <li>
+          <Glyph name="check" />
+          每月 10 小时专属服务
+        </li>
+      </ul>
+      <details class="terms">
+        <summary>查看接入与扩店费用</summary>
+        <p>
+          首次接入含 10
+          小时服务，帮你配好门店、导入历史数据、核对第一份周报。电脑和智能体账号由企业自备并付费。
         </p>
-      </article>
+        <p>新增门店确认后从下个账期计费。额外专项服务按 ¥300 / 小时计费，故障修复免费。</p>
+      </details>
+    </div>
+    <div class="calculator">
+      <div class="count">
+        <label for="stores">门店数量</label>
+        <div>
+          <button aria-label="减少一家门店" type="button" disabled data-step="-1">
+            <Glyph name="minus" />
+          </button>
+          <input
+            id="stores"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="99999"
+            value={plan.stores}
+            readonly
+          />
+          <button aria-label="增加一家门店" type="button" disabled data-step="1">
+            <Glyph name="plus" />
+          </button>
+        </div>
+      </div>
+      <div class="monthly">
+        <output for="stores" id="monthly">
+          {yuan(base.monthly)}
+        </output>{" "}
+        / 月
+      </div>
+      <p>首次接入 {yuan(plan.setup)}，含历史数据导入与首份周报核对。</p>
+      <div class="line">
+        <span>首月合计</span>
+        <output for="stores" id="first">
+          {yuan(base.first)}
+        </output>
+      </div>
+      <a href="#contact" class="cta">
+        预约专属演示
+        <Glyph name="arrow" />
+      </a>
     </div>
   </div>
 </section>
-
-<style>
-  .pricing {
-    background: var(--warm-paper);
-  }
-  h2 {
-    margin: 0 0 32px;
-    font: 500 clamp(32px, 4vw, 52px)/1.2 var(--serif);
-  }
-  .price-grid {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: 20px;
-  }
-  article {
-    padding: clamp(24px, 3.5vw, 46px);
-    border: 1px solid var(--line);
-    background: var(--paper);
-  }
-  .plan {
-    border-top: 3px solid var(--red);
-  }
-  h3 {
-    margin: 0;
-    font: 500 clamp(24px, 2.5vw, 34px)/1.3 var(--serif);
-  }
-  .plan > p,
-  dd {
-    color: var(--muted);
-  }
-  .plan > p {
-    margin: 12px 0 24px;
-  }
-  .rate {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    color: var(--muted);
-  }
-  .rate strong {
-    color: var(--red);
-    font: 500 clamp(44px, 5vw, 64px)/1.1 var(--serif);
-    font-variant-numeric: lining-nums tabular-nums;
-  }
-  ul {
-    margin: 24px 0;
-    padding: 18px 0 0 1.1em;
-    border-top: 1px solid var(--line);
-    list-style: disc;
-  }
-  li {
-    margin-block: 6px;
-  }
-  li::marker {
-    color: var(--red);
-  }
-  dl {
-    margin: 14px 0 0;
-  }
-  dl > div {
-    padding-block: 12px;
-    border-bottom: 1px solid var(--line);
-  }
-  dt,
-  .subtotal {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    align-items: baseline;
-  }
-  dt {
-    font-weight: 600;
-  }
-  dt strong {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  small {
-    font-size: 0.8em;
-    font-weight: 400;
-    color: var(--muted);
-  }
-  dd {
-    margin: 4px 0 0;
-    font-size: 0.9rem;
-    line-height: 1.65;
-  }
-  .subtotal {
-    margin: 18px 0 0;
-    color: var(--red);
-  }
-  .subtotal strong {
-    font-size: 1.4rem;
-  }
-  @media (max-width: 800px) {
-    .price-grid {
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    h2 {
-      margin-bottom: 22px;
-    }
-  }
-</style>

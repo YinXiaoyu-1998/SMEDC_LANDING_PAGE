@@ -1,0 +1,127 @@
+---
+import Glyph from "./Glyph.astro";
+import { reportSample, reportViews } from "../content/features";
+import { dimensions } from "../content/feature-image-dimensions";
+const labels = ["全店总览", "单店表现", "经营建议"];
+---
+
+<section id="features" class="explore wrap">
+  <div data-reveal>
+    <h2>从一家店，到一百家店</h2>
+    <p>
+      周一早上，经营周报已经发到企业微信。先看哪家店掉了队，再点进去看是哪个餐段、哪道菜拖了后腿。
+    </p>
+    <a class="cta" href={reportSample.url} data-open-report>
+      打开经营驾驶舱 <Glyph name="up" />
+    </a>
+  </div>
+  <div class="dashboard">
+    <div role="group" aria-label="切换驾驶舱预览" hidden>
+      {reportViews.map((view, i) => (
+        <button type="button" aria-pressed={i === 0} aria-controls={"view-" + i}>
+          {labels[i]}
+        </button>
+      ))}
+    </div>
+    {reportViews.map((view, i) => (
+      <a
+        id={"view-" + i}
+        hidden={i !== 0}
+        href={reportSample.url + view.reportRoute}
+        data-open-report
+        aria-label={"打开驾驶舱 · " + labels[i]}
+      >
+        <img
+          src={"/assets/" + view.file}
+          alt={view.alt}
+          width={dimensions[view.file][0]}
+          height={dimensions[view.file][1]}
+          loading="lazy"
+        />
+        <span>
+          {view.caption}
+          <Glyph name="up" />
+        </span>
+      </a>
+    ))}
+  </div>
+</section>
+<script>
+  const dashboard = document.querySelector<HTMLElement>(".dashboard")!;
+  const buttons = dashboard.querySelectorAll("button");
+  const open = document.querySelector<HTMLAnchorElement>(".explore .cta")!;
+  dashboard.querySelector<HTMLElement>('[role="group"]')!.hidden = false;
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      for (const option of buttons) {
+        const selected = option === button;
+        option.setAttribute("aria-pressed", String(selected));
+        const view = document.getElementById(
+          option.getAttribute("aria-controls")!
+        ) as HTMLAnchorElement;
+        view.hidden = !selected;
+        if (selected) open.href = view.href;
+      }
+    });
+  }
+</script>
+
+<style>
+  .dashboard {
+    padding: 0 clamp(10px, 1.4vw, 22px);
+    background: #faf9f7;
+    border: 1px solid #ece9e5;
+    border-radius: 22px;
+    box-shadow: 0 18px 42px #4d2a0c0d;
+    min-width: 0;
+  }
+  .dashboard [role="group"],
+  .dashboard span {
+    display: flex;
+    align-items: center;
+  }
+  .dashboard [role="group"] {
+    gap: clamp(15px, 2vw, 36px);
+  }
+  .dashboard button {
+    font-size: clamp(13px, 1.2vw, 16px);
+    font-weight: 550;
+    padding: 15px 3px;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+  }
+  .dashboard button:hover,
+  .dashboard button[aria-pressed="true"] {
+    color: var(--red);
+  }
+  .dashboard button[aria-pressed="true"] {
+    border-color: var(--orange);
+  }
+  .dashboard a {
+    display: block;
+  }
+  .dashboard img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.72;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 10px;
+    margin-top: 14px;
+    background: white;
+    border: 1px solid var(--line);
+    animation: lift 0.42s var(--ease);
+  }
+  .dashboard span {
+    justify-content: space-between;
+    font-size: 14px;
+    gap: 8px;
+    padding: 12px 2px;
+  }
+  .dashboard a:hover span {
+    color: var(--red);
+  }
+  .dashboard a:hover img {
+    border-color: #ffcba8;
+  }
+</style>
