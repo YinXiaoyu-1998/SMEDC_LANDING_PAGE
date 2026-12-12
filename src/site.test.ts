@@ -80,7 +80,8 @@ describe("public marketing page", () => {
     expect(html).not.toMatch(inlineScript);
     expect(html).not.toMatch(/\sstyle=/);
     expect(html).toContain('rel="icon"');
-    expect(html).toContain('href="/assets/steam.svg"');
+    expect(html).toContain('href="/assets/logo.png"');
+    expect(html).not.toContain("steam.svg");
     expect(html).toMatch(/<link rel="stylesheet" href="\/_astro\//);
   });
 
@@ -131,12 +132,31 @@ describe("public marketing page", () => {
     for (const key of ["sales", "stock", "review", "calendar"]) {
       expect(diagram).toContain('aria-controls="' + key + '-panel"');
       expect(diagram).toContain('id="' + key + '-panel"');
+      const panel = diagram.split('id="' + key + '-panel"')[1]!.split("</article>")[0]!;
+      expect(panel).toContain('aria-controls="' + key + '-sources"');
+      expect(panel).toContain('id="' + key + '-sources"');
+      expect(panel.match(/class="source-slip"/g)).toHaveLength(8);
+      expect(panel).toContain("已核对 8 处数据");
+      expect(panel).toContain('class="show-details"');
+      expect(panel).toContain('class="lookup"');
+      expect(panel.match(/class="pulse"/g)).toHaveLength(8);
+      expect(panel).toContain('class="flow-question"');
+      expect(panel).toContain('class="flow-answer"');
+      expect(panel).toContain('src="/assets/logo.png"');
       if (key !== "calendar") expect(html.slice(0, flow)).toContain('data-scene="' + key + '"');
     }
     for (const fact of [
       "2,700 元",
+      "库存盘点表",
+      "供应商送货单",
+      "收银系统",
+      "后厨配方表",
       "用掉 48 公斤",
-      "备到 27 公斤",
+      "在途 8 公斤",
+      "团餐另备 6 公斤",
+      "合计要 33 公斤",
+      "规格栏未勾选",
+      "可挪 4 个工时",
       "12.5%",
       "多排了 8 个工时",
       "已自动回复"
@@ -193,6 +213,8 @@ describe("public marketing page", () => {
     expect(guide).toContain("<title>企业智脑自动任务｜餐饮管理人员使用指南</title>");
     expect(guide).toContain('property="og:title" content="企业智脑自动任务｜餐饮管理人员使用指南"');
     expect(guide).toContain('class="site-header"');
+    expect(guide).toContain('src="/assets/logo.png"');
+    expect(guide).toContain('href="/assets/logo.png"');
     expect(guide).toContain('class="site-footer"');
     expect(guide).toContain("北京殷实麦家管理咨询有限责任公司");
     expect(guide).toContain('id="chooser"');

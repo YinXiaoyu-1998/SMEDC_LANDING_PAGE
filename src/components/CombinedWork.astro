@@ -1,66 +1,20 @@
 ---
 import Glyph from "./Glyph.astro";
-import { reviewExamples, reviewStore } from "../content/story";
 import ReviewRating from "./ReviewRating.astro";
-const scenes = [
-  {
-    key: "sales",
-    label: "经营分析",
-    ask: "今天多卖的 4,500 元，哪儿来的？",
-    answer:
-      "跟上周同一天比，午市套餐多卖了 2,700 元，贡献了六成增量。明天继续放在点单首页，午高峰前多备 30 份。",
-    title: "今日营业额",
-    value: "¥28,680",
-    change: "+18.6%",
-    items: [
-      ["午市套餐", "+¥2,700", 60],
-      ["晚市堂食", "+¥1,200", 27],
-      ["外卖订单", "+¥600", 13]
-    ]
-  },
-  {
-    key: "stock",
-    label: "智能备货",
-    ask: "周末的牛肉，今天该补多少？",
-    answer:
-      "再补 15 公斤，周五开店前送到。这周牛肉串和炖牛肉用掉 48 公斤，还剩 12 公斤。按上周末的销量，加上 3 公斤机动量，备到 27 公斤就够了。",
-    title: "牛肉补货单",
-    value: "15 kg",
-    change: "周五到货",
-    items: [
-      ["上周末用量", "24 kg"],
-      ["高峰预留", "+3 kg"],
-      ["当前库存", "−12 kg"]
-    ]
-  },
-  {
-    key: "review",
-    label: "口碑管理",
-    ask: "今天的评价里，哪几条值得留意？",
-    answer:
-      "两位顾客提到分量少，一位点了牛肉泡馍，另一位点了凉菜。我已逐条回复，也提醒后厨在晚市前复称这两道菜。"
-  },
-  {
-    key: "calendar",
-    label: "排班优化",
-    ask: "生意更好了，人效怎么还掉了？",
-    answer:
-      "营收涨了 5%，工时却多了 20%。午市少了 10 单，还多排了 8 个工时。晚市多了 24 单，明天把一名员工的班次往后挪一小时，补到晚高峰。",
-    title: "全店每人每小时营收",
-    value: "¥105",
-    change: "下降 12.5%",
-    items: [
-      ["全店营收", "¥12,000 → ¥12,600"],
-      ["总工时", "100 → 120 小时"],
-      ["午市单量", "150 → 140 单"]
-    ]
-  }
-] as const;
+import { scenes, reviewExamples } from "../content/story";
+import "../styles/flow.css";
+
+// Each pair of papers sits on a branch between the question and the answer.
+function branchPaths(rows: number, incoming: boolean) {
+  return Array.from({ length: rows }, (_, i) => {
+    const y = ((i + 0.5) * 100) / rows;
+    return incoming ? `M0 50 C35 50 10 ${y} 100 ${y}` : `M0 ${y} C90 ${y} 65 50 100 50`;
+  });
+}
 ---
 
-<section id="combined-work" class="showcase">
+<section id="combined-work" class="showcase" aria-label="应用场景">
   <div class="wrap">
-    <h2>从开店到打烊，AI 一直在岗</h2>
     <div class="scene-tools" hidden>
       <div class="picker" role="group" aria-label="切换应用场景">
         {scenes.map((s) => (
@@ -83,32 +37,112 @@ const scenes = [
     <div class="examples" aria-live="polite">
       {scenes.map((s) => (
         <article id={s.key + "-panel"} class="case">
-          <div class="question">
-            <h3>{s.ask}</h3>
-            <div class="answer">
-              <img src="/assets/steam.svg" alt="" width="32" height="32" />
-              AI 店长
+          <div class="flow-heading">
+            <h2>{s.title}</h2>
+            <div class="source-options">
+              <button
+                class="show-details"
+                type="button"
+                aria-expanded="false"
+                aria-controls={s.key + "-sources"}
+                hidden
+              >
+                展开明细
+              </button>
+              <button
+                type="button"
+                class="flow-toggle"
+                aria-controls={s.key + "-sources"}
+                aria-expanded="true"
+                hidden
+              >
+                <span aria-hidden="true"></span>
+                <b>收起依据</b>
+              </button>
             </div>
-            <p>{s.answer}</p>
-            <a
-              href={
-                s.key === "sales"
-                  ? "/samples/weekly-report.html"
-                  : "#" +
-                    { review: "reviews", stock: "cost-cards", calendar: "operating-data" }[s.key]
-              }
-              data-open-report={s.key === "sales" ? true : undefined}
-            >
-              {s.key === "sales" ? "体验经营驾驶舱" : "查看相关功能"}
-              <Glyph name="arrow" />
-            </a>
           </div>
-          <div class="slip">
-            {s.key === "review" ? (
-              <>
-                <div class="slip-head">
-                  {reviewStore} · 顾客评价<span>已自动回复</span>
+          <div class="flow-map">
+            <div class="flow-question">
+              <div class="flow-label">
+                <Glyph name="user" />
+                店长问
+              </div>
+              <h3>{s.ask}</h3>
+              <p>
+                {s.store} · {s.period}
+              </p>
+            </div>
+            <div
+              class="flow-sources"
+              id={s.key + "-sources"}
+              role="group"
+              aria-label={`企业智脑查到的${s.sources.length}处数据`}
+            >
+              {["in", "out"].map((direction) => (
+                <svg
+                  class={"wires " + direction}
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  {branchPaths(s.sources.length / 2, direction === "in").map((d) => (
+                    <>
+                      <path d={d} />
+                      <path d={d} class="pulse" pathLength="100" />
+                    </>
+                  ))}
+                </svg>
+              ))}
+              {s.sources.map(([icon, source, detail, result]) => (
+                <div class="source-slip" data-kind={icon}>
+                  <div class="source-header">
+                    <Glyph name={icon} />
+                    {source}
+                    <Glyph name="check" />
+                  </div>
+                  <p>{detail}</p>
+                  <strong>{result}</strong>
                 </div>
+              ))}
+            </div>
+            <div class="flow-answer">
+              <div class="flow-label">
+                <img src="/assets/logo.png" width="24" height="32" alt="" />
+                企业智脑
+                <small>
+                  <span class="searching" aria-hidden="true">
+                    正在查找数据…
+                  </span>
+                  <span class="checked">已核对 {s.sources.length} 处数据</span>
+                </small>
+              </div>
+              <ol class="lookup" aria-hidden="true">
+                {s.steps.map((step) => (
+                  <li>
+                    <Glyph name="check" />
+                    {step}
+                  </li>
+                ))}
+              </ol>
+              <h3>
+                {s.lead}
+                <br />
+                <strong>{s.value}</strong> {s.unit}
+              </h3>
+              <p>{s.answer}</p>
+              <p class="recommendation">{s.action}</p>
+              {"href" in s && (
+                <a href={s.href} data-open-report={s.key === "sales" || undefined}>
+                  {s.link}
+                  <Glyph name="arrow" />
+                </a>
+              )}
+            </div>
+          </div>
+          {s.key === "review" && (
+            <details class="reply-log">
+              <summary>查看 3 条顾客评价与回复</summary>
+              <div>
                 {reviewExamples.map((example, i) => (
                   <details name="reply" open={i === 1}>
                     <summary>
@@ -118,42 +152,9 @@ const scenes = [
                     <p class="auto-answer">{example.reply}</p>
                   </details>
                 ))}
-              </>
-            ) : (
-              <>
-                <div class="slip-head">
-                  {s.title}
-                  <span>{reviewStore}</span>
-                </div>
-                <div class="total" data-metric={s.key}>
-                  {s.value}
-                  <small>{s.change}</small>
-                </div>
-                {s.key === "sales" ? (
-                  <div class="breakdown">
-                    {s.items.map(([label, value, share]) => (
-                      <div>
-                        <div class="line">
-                          <span>
-                            {label} · {share}%
-                          </span>
-                          <b>{value}</b>
-                        </div>
-                        <progress aria-label={label + "占新增营业额"} max="100" value={share} />
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  s.items.map(([label, value]) => (
-                    <div class="line">
-                      <span>{label}</span>
-                      <b>{value}</b>
-                    </div>
-                  ))
-                )}
-              </>
-            )}
-          </div>
+              </div>
+            </details>
+          )}
         </article>
       ))}
     </div>
