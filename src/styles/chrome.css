@@ -1,11 +1,12 @@
 .site-header {
-  background: #fffffff2;
+  background: var(--color-bg);
+  background: color-mix(in srgb, var(--color-bg) 95%, transparent);
   backdrop-filter: blur(16px);
-  color: var(--ink);
+  color: var(--color-ink);
   border-bottom: 1px solid #14110b0e;
 }
 .site-header a:focus-visible {
-  outline-color: var(--orange, #fc5e16);
+  outline-color: var(--color-focus);
 }
 
 .topbar,
@@ -24,11 +25,6 @@
 }
 .access {
   order: 1;
-}
-.site-header {
-  --red: #bd4006;
-  --ink: #1c1d20;
-  --line: #e8e8e8;
 }
 #toggle-nav {
   background: none;
@@ -69,9 +65,11 @@
   display: none;
 }
 .topbar nav a:hover,
-.signup:hover,
+.signup:hover {
+  color: var(--color-primary-hover);
+}
 .topbar nav a[aria-current] {
-  color: var(--red);
+  color: var(--color-primary);
 }
 .access {
   gap: 28px;
@@ -82,7 +80,7 @@
   justify-content: center;
   gap: 18px;
   display: inline-flex;
-  background: #d63c00;
+  background: var(--color-primary);
   color: #fff;
   font-size: 17px;
   font-weight: 600;
@@ -93,9 +91,10 @@
     box-shadow 0.2s;
 }
 .cta:hover {
-  background: #b43d05;
+  background: var(--color-primary-hover);
   transform: translateY(-3px);
-  box-shadow: 0 8px 18px #f76b232b;
+  box-shadow: 0 8px 18px #fc5e162b;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--color-brand) 17%, transparent);
 }
 .cta:active {
   transform: scale(0.98);
@@ -104,12 +103,12 @@
   height: 44px;
   padding: 0 19px;
   gap: 10px;
-  background: #202124;
+  background: var(--color-ink);
   font-size: 15px;
   border-radius: 11px;
 }
 .cta.dark:hover {
-  background: #444;
+  background: #3b3833;
   box-shadow: none;
 }
 .dark .glyph {
@@ -120,7 +119,7 @@
 }
 
 .site-footer {
-  background: #202121;
+  background: var(--color-ink);
   color: white;
   padding: 0;
 }
@@ -173,7 +172,7 @@
     inset: 100% 0 auto;
     background: white;
     padding: 12px 5% 22px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--color-border);
     box-shadow: 0 12px 15px #00000008;
   }
   .topbar nav.expanded {

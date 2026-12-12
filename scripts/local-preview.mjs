@@ -9,6 +9,18 @@ await mkdir(resolve(preview, "guides"), { recursive: true });
 for (const entry of ["assets", "samples", "_astro", "llms.txt"]) {
   await cp(resolve(site, entry), resolve(preview, entry), { recursive: true });
 }
+// A sandboxed file: frame cannot read sibling files. Only the disk preview
+// embeds the report assets. Published pages keep their external files and CSP.
+const report = resolve(preview, "samples/weekly-report.html");
+const css = await readFile(resolve(preview, "samples/weekly-report.css"), "utf8");
+const js = await readFile(resolve(preview, "samples/weekly-report.js"), "utf8");
+const mark = await readFile(resolve(preview, "assets/logo.png"), "base64");
+const standalone = (await readFile(report, "utf8"))
+  .replaceAll("../assets/logo.png", "data:image/png;base64," + mark)
+  .replace('<link rel="stylesheet" href="weekly-report.css">', () => `<style>${css}</style>`)
+  .replace('<script defer src="weekly-report.js"></script>', "")
+  .replace("</body>", () => `<script>${js}</script></body>`);
+await writeFile(report, standalone);
 for (const [file, root] of [
   ["index.html", "./"],
   ["guides/automation-user-guide.html", "../"]
