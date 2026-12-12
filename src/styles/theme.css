@@ -1,0 +1,21 @@
+/*
+ * SMEDC brand theme (#428).
+ *
+ * One semantic palette for site chrome, buttons, links, the guide and the
+ * setup animation. Chart/data colours, data-card state colours and
+ * third-party brand marks are deliberately not defined here.
+ */
+:root {
+  /* Deep charcoal for primary text and dark surfaces. */
+  --color-ink: #292722;
+  /* Primary action, hover, brand highlight, tint, focus and page ground. */
+  --color-primary: #be3e06;
+  --color-primary-hover: #a73206;
+  --color-brand: #fc5e16;
+  --color-brand-soft: #fff0e5;
+  --color-focus: #b84008;
+  --color-bg: #f8f8f6;
+  /* Neutral surfaces and hairline borders. */
+  --color-surface: #ffffff;
+  --color-border: #e5e4df;
+}

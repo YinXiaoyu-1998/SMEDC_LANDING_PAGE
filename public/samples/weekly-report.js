@@ -2705,7 +2705,15 @@ renderGaps();
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && mobileNavOpen) setMobileNav(false, true);
+    if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog[open]"))
+      return;
+    if (mobileNavOpen) {
+      event.preventDefault();
+      setMobileNav(false, true);
+    } else if (window.parent !== window) {
+      event.preventDefault();
+      window.parent.postMessage({ type: "smedc-report:close" }, "*");
+    }
   });
 
   function shell(body) {

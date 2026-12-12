@@ -3,19 +3,14 @@
 @layer landing {
   :root {
     --paper: #ffffff;
-    --ink: #22211f;
     --muted: #5c5851;
     --line: #d4d0c8;
-    --red: #a62924;
-    --red-hover: #c13830;
     --serif: "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif;
     --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --selection: #ead0c8;
+    --selection: var(--color-brand-soft);
     --report-surface: #f5f7fa;
     --surface-hover: #e8e5df;
-    --red-surface: #fbf0ee;
-    --warm-paper: #f5f2eb;
     --image-surface: #f3f0e9;
     --agent-surface: #faf8f2;
     --agent-question: #eee7dc;
@@ -29,8 +24,8 @@
     --agent-rule-soft: #e6e0d5;
     --report-backdrop: rgba(12, 12, 12, 0.76);
     --image-backdrop: rgb(15 13 11 / 78%);
-    color: var(--ink);
-    background: var(--paper);
+    color: var(--color-ink);
+    background: var(--color-bg);
     font: 16px/1.8 var(--sans);
     font-synthesis: none;
     scroll-behavior: smooth;
@@ -102,7 +97,7 @@
   button:focus-visible,
   select:focus-visible,
   summary:focus-visible {
-    outline: 2px solid var(--red);
+    outline: 2px solid var(--color-focus);
     outline-offset: 6px;
   }
   section,
@@ -111,7 +106,7 @@
   }
   ::selection {
     background: var(--selection);
-    color: var(--ink);
+    color: var(--color-ink);
   }
   .container {
     width: min(1240px, calc(100% - 144px));
@@ -176,12 +171,12 @@
     min-height: 44px;
     align-items: center;
     gap: 10px;
-    color: var(--red);
+    color: var(--color-primary);
     border-bottom: 1px solid currentColor;
     transition: gap 240ms var(--ease);
   }
   .text-link .icon {
-    filter: invert(20%) sepia(69%) saturate(2198%) hue-rotate(340deg) brightness(90%) contrast(97%);
+    filter: invert(41%) sepia(93%) saturate(2671%) hue-rotate(354deg) brightness(74%) contrast(104%);
   }
   .text-link:hover {
     gap: 18px;
@@ -209,7 +204,7 @@
     line-height: 1.7;
   }
   .questions summary::marker {
-    color: var(--red);
+    color: var(--color-primary);
   }
   .questions p {
     padding: 0 2px 24px;
@@ -228,7 +223,7 @@
     padding: 0;
     border: 0;
     background: var(--report-surface);
-    color: var(--ink);
+    color: var(--color-ink);
     overflow: hidden;
   }
   .report-dialog[open] {
@@ -444,10 +439,10 @@
     justify-content: center;
     min-height: 48px;
     padding: 0 22px;
-    border: 1px solid var(--red);
+    border: 1px solid var(--color-primary);
     border-radius: 4px;
     background: var(--paper);
-    color: var(--red);
+    color: var(--color-primary);
     font-size: 14px;
     font-weight: 500;
     transition:
@@ -455,10 +450,10 @@
       color 160ms;
   }
   .setup-copy-button:hover {
-    background: var(--red-surface);
+    background: var(--color-brand-soft);
   }
   .setup-copy-button:focus-visible {
-    outline: 2px solid var(--red);
+    outline: 2px solid var(--color-focus);
     outline-offset: 3px;
   }
   .setup-demo-footer {
@@ -481,7 +476,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--red);
+    color: var(--color-primary);
     font-size: 14px;
     text-decoration: underline;
     text-underline-offset: 5px;
@@ -490,12 +485,12 @@
   .setup-demo-controls input {
     width: 140px;
     height: 44px;
-    accent-color: var(--red);
+    accent-color: var(--color-primary);
     cursor: pointer;
     margin: 0;
   }
   .setup-demo-controls input:focus-visible {
-    outline: 2px solid var(--red);
+    outline: 2px solid var(--color-focus);
     outline-offset: 4px;
   }
   .setup-demo-status {
