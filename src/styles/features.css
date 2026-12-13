@@ -1,7 +1,7 @@
 @layer landing {
   .feature-directory {
     padding-block: clamp(45px, 6vw, 82px);
-    background: var(--warm-paper);
+    background: var(--color-bg);
   }
 
   .feature-directory h2 {
@@ -28,7 +28,7 @@
   }
 
   .feature-directory nav a::after {
-    background: var(--red);
+    background: var(--color-primary);
   }
 
   .feature-group {
@@ -40,7 +40,7 @@
   }
 
   .feature-group-title {
-    color: var(--red);
+    color: var(--color-primary);
     font-size: clamp(26px, 3vw, 43px);
     padding-bottom: 18px;
     border-bottom: 1px solid var(--warm-rule-strong);
@@ -136,7 +136,7 @@
   }
 
   .feature-image-action {
-    color: var(--red);
+    color: var(--color-primary);
   }
 
   body:has(.image-dialog[open]) {
@@ -150,8 +150,8 @@
     padding: 0;
     border: 0;
     border-radius: 6px;
-    background: var(--warm-paper);
-    color: var(--ink);
+    background: var(--color-bg);
+    color: var(--color-ink);
     overflow: hidden;
   }
 
@@ -190,14 +190,14 @@
     padding-inline: 8px;
     border: 1px solid var(--muted);
     background: var(--paper);
-    color: var(--ink);
+    color: var(--color-ink);
     font: inherit;
     font-size: 13px;
     white-space: nowrap;
   }
 
   .image-dialog-content:focus-visible {
-    outline: 2px solid var(--red);
+    outline: 2px solid var(--color-focus);
     outline-offset: -2px;
   }
 
@@ -213,7 +213,7 @@
   .agent-example figcaption {
     padding: 12px 16px;
     border-bottom: 1px solid var(--agent-rule-soft);
-    color: var(--ink);
+    color: var(--color-ink);
     font-size: 14.5px;
     font-weight: 600;
     line-height: 1.6;
@@ -245,7 +245,7 @@
   }
 
   .agent-example p {
-    color: var(--ink);
+    color: var(--color-ink);
     line-height: 1.85;
   }
 
@@ -325,7 +325,7 @@
 .feature-entry summary span::after {
   content: "+";
   font: 24px/1 Arial;
-  color: var(--red);
+  color: var(--color-primary);
 }
 .feature-entry[open] summary span::after {
   content: "−";
@@ -340,7 +340,7 @@
 }
 .feature-entry .agent-example-question {
   border-radius: 12px;
-  background: #ffebd6;
+  background: var(--color-brand-soft);
 }
 .feature-entry .feature-copy p {
   font-size: 16px;

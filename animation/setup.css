@@ -1,11 +1,12 @@
 /* Hallmark · v2.0.0 · redesign: polish · theme: existing SMEDC */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H, the request and copy action lead */
 :root {
-  --setup-ground: #f6f5f2;
-  --setup-ink: #242321;
+  /* Site tokens when embedded; literal fallbacks keep the standalone build intact. */
+  --setup-ground: var(--color-bg, #f8f8f6);
+  --setup-ink: var(--color-ink, #292722);
   --setup-muted: #4e5148;
   --setup-line: #cdc8be;
-  --setup-request: #eae6de;
+  --setup-request: var(--color-brand-soft, #fff0e5);
   --setup-success: #356453;
   --setup-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
 }

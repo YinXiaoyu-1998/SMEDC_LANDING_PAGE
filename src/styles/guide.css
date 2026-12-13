@@ -1,18 +1,15 @@
 @layer guide {
   :root {
     --paper: #ffffff;
-    --ink: #22211f;
     --muted: #68645e;
     --line: #d4d0c8;
-    --red: #a62924;
-    --red-hover: #c13830;
-    --warm: #f2f0eb;
+    --warm: var(--color-bg);
     --warm-deep: #ece9e2;
     --serif: "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif;
     --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    color: var(--ink);
-    background: var(--paper);
+    color: var(--color-ink);
+    background: var(--color-bg);
     font: 16px/1.75 var(--sans);
     font-synthesis: none;
   }
@@ -54,12 +51,12 @@
   a:focus-visible,
   button:focus-visible,
   summary:focus-visible {
-    outline: 2px solid var(--red);
+    outline: 2px solid var(--color-focus);
     outline-offset: 4px;
   }
   ::selection {
-    background: #ead0c8;
-    color: var(--ink);
+    background: var(--color-brand-soft);
+    color: var(--color-ink);
   }
   [hidden] {
     display: none !important;
@@ -78,7 +75,7 @@
     min-height: clamp(540px, 46vw, 660px);
     padding-block: 132px 100px;
     color: #fff;
-    background: #22211f;
+    background: var(--color-ink);
   }
   .chooser-hero-photo {
     position: absolute;
@@ -129,7 +126,7 @@
     content: "";
     width: 34px;
     height: 1px;
-    background: #b5443c;
+    background: var(--color-brand);
   }
   h1 {
     font-size: clamp(44px, 5.8vw, 72px);
@@ -148,7 +145,7 @@
     padding-block: 64px 88px;
   }
   .section-label {
-    color: var(--red);
+    color: var(--color-primary);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.16em;
@@ -203,7 +200,7 @@
   /* Route chooser */
   .routes {
     margin-top: 22px;
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--color-ink);
   }
   .route {
     display: grid;
@@ -218,7 +215,7 @@
     border: 0;
     border-bottom: 1px solid var(--line);
     background: none;
-    color: var(--ink);
+    color: var(--color-ink);
     text-align: left;
     transition:
       background 180ms,
@@ -230,7 +227,7 @@
   }
   .route .number {
     grid-area: num;
-    color: var(--red);
+    color: var(--color-primary);
     font: 500 30px/1 var(--serif);
   }
   .route strong {
@@ -244,7 +241,7 @@
   }
   .route b {
     grid-area: arrow;
-    color: var(--red);
+    color: var(--color-primary);
     font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
@@ -284,8 +281,8 @@
       color 160ms;
   }
   .change-route:hover {
-    border-color: var(--red);
-    color: var(--red);
+    border-color: var(--color-primary-hover);
+    color: var(--color-primary-hover);
   }
   .route-panel h2 {
     margin: 14px 0 18px;
@@ -306,9 +303,9 @@
   .path-note {
     margin-top: 28px;
     padding: 20px 24px;
-    border-left: 3px solid var(--red);
+    border-left: 3px solid var(--color-primary);
     background: var(--warm);
-    color: var(--ink);
+    color: var(--color-ink);
     font-size: 14px;
     line-height: 1.8;
   }
@@ -324,7 +321,7 @@
     font-weight: 500;
   }
   summary::marker {
-    color: var(--red);
+    color: var(--color-primary);
   }
   details p {
     margin: 0 0 14px;
@@ -377,7 +374,7 @@
     align-items: center;
     gap: 10px;
     margin-bottom: 12px;
-    color: var(--red);
+    color: var(--color-primary);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.12em;
@@ -386,7 +383,7 @@
     content: "";
     width: 18px;
     height: 1px;
-    background: var(--red);
+    background: var(--color-primary);
   }
   .steps h3 {
     margin-bottom: 12px;
@@ -408,7 +405,7 @@
     gap: 16px;
     padding: 10px 18px;
     border-bottom: 1px solid var(--line);
-    background: #fbfaf7;
+    background: var(--color-surface);
   }
   .prompt-toolbar span {
     color: var(--muted);
@@ -417,23 +414,23 @@
   .copy-button {
     flex-shrink: 0;
     padding: 7px 13px;
-    border: 1px solid var(--red);
+    border: 1px solid var(--color-primary);
     border-radius: 2px;
     background: transparent;
-    color: var(--red);
+    color: var(--color-primary);
     font-size: 12px;
     transition:
       background 160ms,
       color 160ms;
   }
   .copy-button:hover {
-    background: var(--red);
+    background: var(--color-primary-hover);
     color: #fff;
   }
   .prompt {
     margin: 0;
     padding: 20px 22px;
-    color: #3b3732;
+    color: var(--color-ink);
     font: 14px/1.9 var(--sans);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -444,13 +441,13 @@
     margin-top: 18px;
     padding: 16px 20px;
     border: 1px solid var(--line);
-    border-left: 3px solid var(--red);
+    border-left: 3px solid var(--color-primary);
     background: #fff;
     font-size: 14px;
   }
   .done strong {
     margin-right: 6px;
-    color: var(--red);
+    color: var(--color-primary);
     font-weight: 600;
   }
   .step-note {
@@ -471,7 +468,7 @@
   .route-help {
     margin-top: 72px;
     padding-top: 48px;
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--color-ink);
   }
   .route-help h2 {
     margin: 12px 0 26px;
@@ -505,7 +502,7 @@
     min-height: 1.8em;
     margin: 0;
     padding-top: 8px;
-    color: var(--red);
+    color: var(--color-primary);
     font-size: 14px;
   }
 
@@ -662,7 +659,7 @@
       display: block;
       min-height: 0;
       background: #fff;
-      color: var(--ink);
+      color: var(--color-ink);
       padding: 12pt 0;
     }
     .chooser-copy {
@@ -701,7 +698,7 @@
       display: none;
     }
     .prompt {
-      border-left: 2pt solid var(--red);
+      border-left: 2pt solid var(--color-primary);
       padding: 8pt 10pt;
     }
     h2,
