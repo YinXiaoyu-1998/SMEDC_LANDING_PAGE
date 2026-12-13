@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { quote } from "./content/pricing";
 import guideData from "./content/guide.json";
 
 const output = join(process.cwd(), "dist/marketing");
@@ -9,16 +10,25 @@ const read = (file: string) => readFile(join(output, file), "utf8");
 const inlineScript = /<script(?![^>]*\bsrc=)[^>]*>/i;
 
 describe("public marketing page", () => {
+  it("charges for extra stores starting at 11 and adds setup only in month one", () => {
+    expect(quote(1)).toEqual(quote(10));
+    expect(quote(10)).toEqual({ monthly: 4800, first: 7800 });
+    expect(quote(11)).toEqual({ monthly: 4960, first: 7960 });
+    expect(quote(20)).toEqual({ monthly: 6400, first: 9400 });
+  });
+
   it("keeps contact, report and guide entry points without inline code", async () => {
     const html = await read("index.html");
-    expect(html).toContain("<title>企业智脑（SMEDC）｜用自己的智能体查餐饮门店经营数据</title>");
-    expect(html).toContain('property="og:title" content="企业智脑｜店里的事，交给您的智能体"');
+    expect(html).toContain("<title>企业智脑（SMEDC）｜给每一家店，配一位 AI 店长</title>");
+    expect(html).toContain(
+      'property="og:title" content="企业智脑（SMEDC）｜给每一家店，配一位 AI 店长"'
+    );
     // One name for the employee's assistant: 智能体, never "AI 助手".
     expect(html).not.toMatch(/AI 助手|AI 帮您|AI 先回|AI 自动回复/);
     expect(html).toContain("按需定制");
     expect(html).toContain("企业微信接入");
     expect(html).toContain('aria-label="企业智脑首页"');
-    expect(html).toMatch(/<h1\s+id="hero-title"[^>]*>\s*店里的事，/);
+    expect(html).toMatch(/<h1\s+id="hero-title"[^>]*>\s*给每一家店，/);
     // Owner language, not system jargon.
     expect(html).not.toMatch(/归集|溯源|经营推演|理论耗用|收档余量|本轮自动回复/);
     const registerLinks = html.match(
@@ -45,7 +55,7 @@ describe("public marketing page", () => {
     expect(html).not.toContain("完全 AI 原生接入示意 · 登录由您确认");
     expect(html).not.toContain("营业报表里有收入");
     expect(html).toContain('id="report-dialog"');
-    const heroReportLink = html.match(/<a\b([^>]+)>\s*打开驾驶舱示例\s*<\/a>/)?.[1];
+    const heroReportLink = html.match(/<a\b([^>]+)>\s*打开经营驾驶舱\s*<svg/)?.[1];
     expect(heroReportLink).toContain('href="/samples/weekly-report.html"');
     expect(heroReportLink).toMatch(/\sdata-open-report(?:\s|=|$)/);
     expect(html).toContain('data-composition-id="smedc-setup"');
@@ -71,6 +81,7 @@ describe("public marketing page", () => {
     expect(html).not.toMatch(/\sstyle=/);
     expect(html).toContain('rel="icon"');
     expect(html).toContain('href="/assets/logo.png"');
+    expect(html).not.toContain("steam.svg");
     expect(html).toMatch(/<link rel="stylesheet" href="\/_astro\//);
   });
 
@@ -103,25 +114,66 @@ describe("public marketing page", () => {
     }
   });
 
-  it("renders the conversation and evidence from both operating cases before the illustrated catalogue", async () => {
+  it("connects the restaurant to four operating scenarios and the illustrated catalogue", async () => {
     const html = await read("index.html");
     const flow = html.indexOf('id="combined-work"');
     const catalogue = html.indexOf('id="features"');
     expect(flow).toBeGreaterThan(html.indexOf('id="hero-title"'));
     expect(catalogue).toBeGreaterThan(flow);
-    expect(html).toMatch(/href="#combined-work"[^>]*>\s*看它怎么算账/);
+    expect(html).toContain("看它怎么管店");
+    expect(html).toContain("data-play-scenes");
+    expect(html).toContain('aria-label="播放场景演示"');
+    for (const [index, label] of ["全店总览", "单店表现", "经营建议"].entries()) {
+      expect(html).toContain('aria-controls="view-' + index + '"');
+      expect(html).toContain('aria-label="打开驾驶舱 · ' + label + '"');
+    }
+    expect(html).toContain('src="/assets/restaurant.webp"');
     const diagram = html.slice(flow, catalogue);
+    for (const key of ["sales", "stock", "review", "calendar"]) {
+      expect(diagram).toContain('aria-controls="' + key + '-panel"');
+      expect(diagram).toContain('id="' + key + '-panel"');
+      const panel = diagram.split('id="' + key + '-panel"')[1]!.split("</article>")[0]!;
+      expect(panel).toContain('aria-controls="' + key + '-sources"');
+      expect(panel).toContain('id="' + key + '-sources"');
+      expect(panel.match(/class="source-slip"/g)).toHaveLength(8);
+      expect(panel).toContain("已核对 8 处数据");
+      expect(panel).toContain('class="show-details"');
+      expect(panel).toContain('class="lookup"');
+      expect(panel.match(/class="pulse"/g)).toHaveLength(8);
+      expect(panel).toContain('class="flow-question"');
+      expect(panel).toContain('class="flow-answer"');
+      expect(panel).toContain('src="/assets/logo.png"');
+      if (key !== "calendar") expect(html.slice(0, flow)).toContain('data-scene="' + key + '"');
+    }
     for (const fact of [
-      "records-beef",
-      "records-labor",
+      "2,700 元",
+      "库存盘点表",
+      "供应商送货单",
+      "收银系统",
+      "后厨配方表",
       "用掉 48 公斤",
-      "备到 27 公斤",
+      "在途 8 公斤",
+      "团餐另备 6 公斤",
+      "合计要 33 公斤",
+      "规格栏未勾选",
+      "可挪 4 个工时",
       "12.5%",
-      "一小时 135 → 105 元",
-      "客人原话",
-      "自动回复"
+      "多排了 8 个工时",
+      "已自动回复"
     ]) {
       expect(diagram).toContain(fact);
+    }
+    for (const fact of [
+      'id="stores"',
+      'id="first"',
+      'id="monthly"',
+      "¥7,800",
+      "¥4,800",
+      "¥3,000",
+      "¥160",
+      "¥300"
+    ]) {
+      expect(html.slice(html.indexOf('id="pricing"'))).toContain(fact);
     }
     const entries = [
       ...html.matchAll(/<details class="feature-entry" id="([\w-]+)"[^>]*>([\s\S]*?)<\/details>/g)
@@ -140,14 +192,14 @@ describe("public marketing page", () => {
     }
   });
 
-  it("shows one enrolment request and multiple rated automatic replies", async () => {
+  it("shows the store reviews with individually expandable rated replies", async () => {
     const html = await read("index.html");
     const reviews = html.slice(
-      html.indexOf('class="story-result review-slip"'),
-      html.indexOf('id="combined-work"')
+      html.indexOf('id="review-panel"'),
+      html.indexOf('id="calendar-panel"')
     );
-    expect(reviews.match(/万达店的评价，以后自动回/g)).toHaveLength(1);
-    expect(reviews).toContain("自动回复已开启");
+    expect(reviews.match(/name="reply"/g)).toHaveLength(3);
+    expect(reviews).toContain("已自动回复");
     expect(reviews.match(/class="auto-answer"/g)).toHaveLength(3);
     for (const rating of [5, 2.5, 3.5]) {
       expect(reviews).toContain(`${rating} 星`);
@@ -161,6 +213,8 @@ describe("public marketing page", () => {
     expect(guide).toContain("<title>企业智脑自动任务｜餐饮管理人员使用指南</title>");
     expect(guide).toContain('property="og:title" content="企业智脑自动任务｜餐饮管理人员使用指南"');
     expect(guide).toContain('class="site-header"');
+    expect(guide).toContain('src="/assets/logo.png"');
+    expect(guide).toContain('href="/assets/logo.png"');
     expect(guide).toContain('class="site-footer"');
     expect(guide).toContain("北京殷实麦家管理咨询有限责任公司");
     expect(guide).toContain('id="chooser"');

@@ -49,6 +49,24 @@ const example = (caption: string, question: string, answer: string): AgentExampl
   answer
 });
 
+export const reportViews = [
+  image(
+    "cockpit-home.webp",
+    "先看全店经营走势",
+    "企业全景驾驶舱总览中的六项指标、收入趋势、门店收入与经营象限",
+    { reportRoute: "#/alpha/home" }
+  ),
+  image("cockpit-store.webp", "点进一家店看餐段和菜品", "单店营业指标、菜品排行和餐段分布", {
+    reportRoute: "#/alpha/store/0"
+  }),
+  image(
+    "cockpit-advice.webp",
+    "午餐少卖了，先查什么",
+    "经营建议对照两期午餐收入，列出下一步核查事项",
+    { reportRoute: "#/alpha/advice/0" }
+  )
+];
+
 export const featureGroups: { title: string; features: Feature[] }[] = [
   {
     title: "看数、算账",
@@ -57,26 +75,7 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
         id: "reports",
         title: "企业全景驾驶舱",
         description: "按周或月查看全店六项指标，点进一家店，追到餐段、菜品和顾客评价。",
-        visuals: [
-          image(
-            "cockpit-home.webp",
-            "先看全店经营走势",
-            "企业全景驾驶舱总览中的六项指标、收入趋势、门店收入与经营象限",
-            { reportRoute: "#/alpha/home" }
-          ),
-          image(
-            "cockpit-store.webp",
-            "点进一家店看餐段和菜品",
-            "单店营业指标、菜品排行和餐段分布",
-            { reportRoute: "#/alpha/store/0" }
-          ),
-          image(
-            "cockpit-advice.webp",
-            "午餐少卖了，先查什么",
-            "经营建议对照两期午餐收入，列出下一步核查事项",
-            { reportRoute: "#/alpha/advice/0" }
-          )
-        ]
+        visuals: reportViews
       },
       {
         id: "operating-data",
@@ -167,8 +166,7 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
       {
         id: "reviews",
         title: "顾客评价，自动回",
-        description:
-          "门店加进名单后，新评价会自动回。照着这条评价里说的菜、服务和场景回，不是套模板。",
+        description: "新评价一到，智能体就会根据顾客点的菜、提到的服务和用餐体验，写好回复并发布。",
         visuals: [
           example(
             `${reviewStore} · 新评价进来，智能体先回`,
@@ -222,11 +220,11 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
     ]
   },
   {
-    title: "怎么接上",
+    title: "智能体接入",
     features: [
       {
         id: "automation",
-        title: "让它每天自己干",
+        title: "定时收数、发周报",
         description:
           "指定一台电脑，每天收营业数据、回复指定门店的评价，每周按门店分组生成企业全景驾驶舱。任务跑没跑成，在这里能看到。",
         visuals: [
@@ -244,9 +242,9 @@ export const featureGroups: { title: string; features: Feature[] }[] = [
       },
       {
         id: "integrations",
-        title: "用您自己的智能体",
+        title: "接入你常用的智能体",
         description:
-          "从平时用的智能体发起安装，到企业智脑网页确认一次登录，之后按您的权限查资料、办事情。",
+          "复制安装请求，发给你常用的智能体。在企业智脑登录一次，就能查门店数据、发周报。",
         visuals: []
       }
     ]

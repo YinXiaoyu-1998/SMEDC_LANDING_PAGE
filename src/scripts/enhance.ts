@@ -83,8 +83,6 @@ if (copyButton && copyStatus) {
   });
 }
 
-const header = document.querySelector(".site-header");
-const progress = document.querySelector<HTMLElement>(".reading-progress");
 const navigation = [...document.querySelectorAll(".site-header nav a")];
 const navigationSections = navigation
   .map((link) => link.getAttribute("href") ?? "")
@@ -93,11 +91,6 @@ let scrollFrame = 0;
 const renderScroll = () => {
   scrollFrame = 0;
   const y = window.scrollY;
-  header?.classList.toggle("is-scrolled", y > 16);
-  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-  if (progress) {
-    progress.style.transform = "scaleX(" + (scrollable > 0 ? Math.min(y / scrollable, 1) : 0) + ")";
-  }
   let current = -1;
   navigationSections.forEach((section, index) => {
     if (y > 100 && section && section.getBoundingClientRect().top <= window.innerHeight * 0.45) {
@@ -128,7 +121,7 @@ renderScroll();
 document.querySelectorAll("details").forEach((detail) => {
   detail.addEventListener("toggle", () => {
     if (!detail.open) return;
-    const content = detail.querySelector(".choice-content") || detail.querySelector("div");
+    const content = detail.querySelector(":scope > :not(summary)");
     move(
       content,
       [

@@ -1,6 +1,6 @@
 # 企业智脑官网 | SMEDC Website
 
-企业智脑（SMEDC）官网面向餐饮门店和总部团队。访客可以浏览 12 项功能、打开模拟门店的企业全景驾驶舱，也可以按现有电脑和任务状态选择自动任务操作指南。
+企业智脑（SMEDC）官网面向餐饮门店和总部团队。访客可以观看 AI 店长的四个经营场景、浏览 12 项功能、打开模拟门店的企业全景驾驶舱，按门店数试算费用。自动任务指南提供首次设置、同机更新和换机接管三条路线。
 
 [官网首页](https://smedatacenter.xyz/) · [自动任务指南](https://smedatacenter.xyz/guides/automation-user-guide.html) · [公开驾驶舱样例](https://smedatacenter.xyz/samples/weekly-report.html)
 
@@ -17,13 +17,15 @@ npm run dev
 
 ## 内容维护
 
-| 修改内容           | 入口                                                                                                                                                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 首页阅读顺序与功能 | [首页组件编排](src/pages/index.astro)、[功能分组与素材](src/content/features.ts)、[案例数据](src/content/story.ts)                                                                     |
-| 自动任务指南       | [路线与步骤](src/content/guide.json)、[指南页面](src/pages/guides/automation-user-guide.astro)                                                                                         |
-| 安装演示           | [设计与实现入口](animation/DESIGN.md)                                                                                                                                                  |
-| 公开驾驶舱         | [模拟报告打包脚本](scripts/package-cockpit-demo.py)将指定的模拟周报拆成符合官网内容安全策略的 HTML、CSS、JS，写入 [public/samples](public/samples)。更换时检查正文及内嵌数据均可公开。 |
-| 域名、发布与回滚   | [发布手册](deploy/README.md)                                                                                                                                                           |
+| 修改内容           | 入口                                                                                                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 首页阅读顺序与功能 | [首页组件编排](src/pages/index.astro)、[功能分组与素材](src/content/features.ts)、[经营场景](src/components/CombinedWork.astro)、[评价](src/content/story.ts)、[计价](src/content/pricing.ts) |
+| 自动任务指南       | [路线与步骤](src/content/guide.json)、[指南页面](src/pages/guides/automation-user-guide.astro)                                                                                                |
+| 安装演示           | [设计与实现入口](animation/DESIGN.md)                                                                                                                                                         |
+| 公开驾驶舱         | [模拟报告打包脚本](scripts/package-cockpit-demo.py)将指定的模拟周报拆成符合官网内容安全策略的 HTML、CSS、JS，写入 [public/samples](public/samples)。更换时检查正文及内嵌数据均可公开。        |
+| 域名、发布与回滚   | [发布手册](deploy/README.md)                                                                                                                                                                  |
+
+运行 `npm run build` 后执行 `node scripts/local-preview.mjs`，即可双击 `dist/local/index.html` 预览。离线文件与发布目录分开生成。
 
 ### 指南插图
 

@@ -1,0 +1,46 @@
+---
+const paths = {
+  arrow: "M3 12h17m-7-7 7 7-7 7",
+  up: "M5 19 19 5M6 5h13v13",
+  menu: "M3 7h18M3 17h18",
+  plus: "M4 12h16M12 4v16",
+  minus: "M4 12h16",
+  check: "M4 12l5 5L20 6",
+  sales: "M3 19h18M5 15v-4m6 4V6m6 9V3",
+  stock: "m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10m-5-17.3 9 5",
+  review:
+    "M6 18.5H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-7l-6 3v-3ZM8 10q4 5 8 0",
+  calendar: "M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 2v5m10-5v5M3 10h18m-12 5 2 2 4-4",
+  user: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-1a8 6 0 0 1 16 0v1",
+  till: "M3 4h18v12H3zM12 16v4m-5 0h10M7 8h10m-10 4h6",
+  receipt: "M5 3v18l3-2 4 2 4-2 3 2V3L16 5l-4-2-4 2zM9 10h6m-6 4h4",
+  sheet: "M4 3h16v18H4zM4 9h16M4 15h16M10 9v12",
+  book: "M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14",
+  delivery:
+    "M2 17V5h13v12H8m7-8h4l3 5v3h-2M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z",
+  phone: "M4 3h4l2 5-3 2c1 3 4 6 7 7l2-3 5 2v4q0 2-3 1C10 20 4 14 3 6Q2 3 4 3Z",
+  mail: "M5 4h14q3 0 3 3v10q0 3-3 3H5q-3 0-3-3V7q0-3 3-3ZM3 6l9 7 9-7",
+  copy: "M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2Zm7-4V3H4Q3 3 3 4v12",
+  spark: "M10 3Q10 12 2 13q8 1 8 9 1-8 9-9-8-1-9-10ZM19 2v6m-3-3h6",
+  pause: "M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM10 9v6m4-6v6",
+  play: "M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM10 8.6l5 3.4-5 3.4z"
+};
+interface Props {
+  name: keyof typeof paths;
+}
+---
+
+<svg
+  class="glyph"
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.85"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path d={paths[Astro.props.name]} />
+</svg>

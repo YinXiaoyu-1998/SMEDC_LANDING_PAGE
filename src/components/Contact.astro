@@ -1,44 +1,40 @@
 ---
-import { contact, registrationUrl } from "../content/site";
+import { registrationUrl, contact } from "../content/site";
+import Glyph from "./Glyph.astro";
 ---
 
-<section class="contact-section" id="contact" aria-labelledby="contact-title">
-  <img
-    class="contact-photo"
-    src="/assets/hero.webp"
-    alt=""
-    width="1619"
-    height="971"
-    loading="lazy"
-  />
-  <div class="container contact-inner">
-    <div data-reveal>
-      <h2 id="contact-title">联系我们</h2>
+<section id="contact">
+  <div class="wrap talk">
+    <div>
+      <h2>
+        就从你的店开始，
+        <br />
+        试试 AI 店长
+      </h2>
+      <a class="cta" href={contact.emailHref}>
+        邮件预约演示
+        <Glyph name="arrow" />
+      </a>
+      <a class="join" href={registrationUrl}>
+        注册企业账号
+        <Glyph name="up" />
+      </a>
     </div>
-    <div class="contact-details" data-reveal>
-      <div class="contact-primary-actions">
-        <a class="button" href={`tel:${contact.phone}`}>
-          电话聊聊
-          <img class="icon" src="/assets/arrow-up-right.svg" alt="" width="20" height="20" />
-        </a>
-        <a class="button button-outline" href={registrationUrl}>
-          注册
-        </a>
-      </div>
-      <span class="contact-name">{contact.name}</span>
-      <a class="contact-number" href={`tel:${contact.phone}`}>
+    <div class="details">
+      <b>{contact.name} · 企业智脑</b>
+      <a href={`tel:${contact.phone}`}>
+        <Glyph name="phone" />
         {contact.phone}
       </a>
-      <a class="contact-email" href={contact.emailHref}>
+      <a href={contact.emailHref}>
+        <Glyph name="mail" />
         {contact.email}
       </a>
-      <div class="contact-actions">
-        <a href={contact.emailHref}>邮件联系</a>
-        <button type="button" id="copy-contact" hidden>
-          复制联系方式
-        </button>
-      </div>
-      <p class="contact-status" id="copy-status" role="status" aria-live="polite"></p>
+      <button id="copy-contact" hidden>
+        <Glyph name="copy" />
+        复制联系方式
+      </button>
+      <span role="status" id="copy-status"></span>
     </div>
   </div>
 </section>

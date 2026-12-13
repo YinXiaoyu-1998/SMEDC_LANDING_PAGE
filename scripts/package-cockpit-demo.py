@@ -74,6 +74,19 @@ def adapt_runtime(source: str) -> str:
     source = source.replace("    app.querySelector('h1')?.focus({ preventScroll: true });",
                             "    if (window === window.top || navigator.userActivation?.isActive) "
                             "app.querySelector('h1')?.focus({ preventScroll: true });")
+    # Keep Escape local to nested dialogs and the mobile menu before
+    # asking the embedding page to close its own report dialog.
+    escape = "if (event.key === 'Escape' && mobileNavOpen) setMobileNav(false, true);"
+    if source.count(escape) != 1:
+        raise ValueError("the standalone runtime changed its Escape handling")
+    source = source.replace(escape, """if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return;
+    if (mobileNavOpen) {
+      event.preventDefault();
+      setMobileNav(false, true);
+    } else if (window.parent !== window) {
+      event.preventDefault();
+      window.parent.postMessage({type: 'smedc-report:close'}, '*');
+    }""")
     if len(re.findall(r"applyReportDimensions\(app\)", source)) != 1:
         raise ValueError("the standalone runtime changed its shell mounting point")
     if re.search(r"(?<![\w-])style\s*[:=]\s*[\x27\x60]|<form\b", source):

@@ -7,10 +7,10 @@ import SetupDemo from "./SetupDemo.astro";
 ---
 
 <div class="features">
-  <section class="feature-directory" id="features" aria-labelledby="features-title">
+  <section class="feature-directory" id="directory-start" aria-labelledby="features-title">
     <div class="container">
       <h2 id="features-title" data-reveal>
-        这些活，都能让智能体帮您干。
+        产品功能一览
       </h2>
       <nav aria-label="功能目录">
         {featureGroups.map((group) => (
@@ -33,12 +33,7 @@ import SetupDemo from "./SetupDemo.astro";
         const isReport = feature.id === "reports";
         const isIntegration = feature.id === "integrations";
         return (
-          <details
-            class="feature-entry"
-            id={feature.id}
-            name={group.title}
-            open={["reports", "inspections", "permissions", "integrations"].includes(feature.id)}
-          >
+          <details class="feature-entry" id={feature.id} name={group.title}>
             <summary>
               <h3>{feature.title}</h3>
               <span aria-hidden="true"></span>

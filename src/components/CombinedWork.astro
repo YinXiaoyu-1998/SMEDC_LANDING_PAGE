@@ -1,81 +1,162 @@
 ---
-import { cases } from "../content/story";
-const traces = [
-  "M190 160 H218 Q230 160 230 148 V92 Q230 80 242 80 H270",
-  "M190 160 H218 Q230 160 230 172 V228 Q230 240 242 240 H270",
-  "M720 80 H742 Q754 80 754 92 V148 Q754 160 766 160 H790",
-  "M720 240 H742 Q754 240 754 228 V172 Q754 160 766 160 H790"
-];
+import Glyph from "./Glyph.astro";
+import ReviewRating from "./ReviewRating.astro";
+import { scenes, reviewExamples } from "../content/story";
+import "../styles/flow.css";
+
+// Each pair of papers sits on a branch between the question and the answer.
+function branchPaths(rows: number, incoming: boolean) {
+  return Array.from({ length: rows }, (_, i) => {
+    const y = ((i + 0.5) * 100) / rows;
+    return incoming ? `M0 50 C35 50 10 ${y} 100 ${y}` : `M0 ${y} C90 ${y} 65 50 100 50`;
+  });
+}
 ---
 
-<section class="flow-story" id="combined-work" aria-label="跨来源经营分析">
-  <div class="container">
-    <div class="case-picker" role="group" aria-label="选择经营案例" hidden>
-      <span class="case-picker-label">换个例子</span>
-      {cases.map((item, i) => (
-        <button aria-controls={`case-${item.id}`} aria-pressed={i === 0}>
-          {item.label}
-        </button>
-      ))}
-    </div>
-    {cases.map((item) => (
-      <article class="business-case" id={`case-${item.id}`}>
-        <div class="flow-heading" data-reveal>
-          <div>
-            <h2>{item.title}</h2>
-          </div>
+<section id="combined-work" class="showcase" aria-label="应用场景">
+  <div class="wrap">
+    <div class="scene-tools" hidden>
+      <div class="picker" role="group" aria-label="切换应用场景">
+        {scenes.map((s) => (
           <button
             type="button"
-            class="flow-toggle"
-            aria-controls={`records-${item.id}`}
-            aria-expanded="true"
-            hidden
+            data-scene={s.key}
+            aria-pressed={s.key === "sales"}
+            aria-controls={s.key + "-panel"}
           >
-            <span class="switch-track" aria-hidden="true"></span>
-            <span class="toggle-label">收起依据</span>
+            <Glyph name={s.key} />
+            {s.label}
           </button>
-        </div>
-        <div class="flow-map">
-          <svg
-            class="flow-wires"
-            viewBox="0 0 1000 320"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            {traces.map((d) => (
-              <g>
-                <path d={d} />
-                <path class="wire-pulse" d={d} pathLength="100" />
-              </g>
-            ))}
-          </svg>
-          <div class="flow-bookend flow-question">
-            <small>店长问</small>
-            <h3>{item.question}</h3>
-            <span>{item.scope}</span>
+        ))}
+      </div>
+      <button type="button" class="play-scenes" aria-label="播放场景演示">
+        <Glyph name="play" />
+        <Glyph name="pause" />
+      </button>
+    </div>
+    <div class="examples" aria-live="polite">
+      {scenes.map((s) => (
+        <article id={s.key + "-panel"} class="case">
+          <div class="flow-heading">
+            <h2>{s.title}</h2>
+            <div class="source-options">
+              <button
+                class="show-details"
+                type="button"
+                aria-expanded="false"
+                aria-controls={s.key + "-sources"}
+                hidden
+              >
+                展开明细
+              </button>
+              <button
+                type="button"
+                class="flow-toggle"
+                aria-controls={s.key + "-sources"}
+                aria-expanded="true"
+                hidden
+              >
+                <span aria-hidden="true"></span>
+                <b>收起依据</b>
+              </button>
+            </div>
           </div>
-          <div class="flow-records" id={`records-${item.id}`}>
-            {item.sources.map((record) => (
-              <article class="mini-slip">
-                <header>
-                  <b>{record.title}</b>
-                </header>
-                <p>{record.detail}</p>
-                <strong>{record.fact}</strong>
-                <footer>{record.source}</footer>
-              </article>
-            ))}
+          <div class="flow-map">
+            <div class="flow-question">
+              <div class="flow-label">
+                <Glyph name="user" />
+                店长问
+              </div>
+              <h3>{s.ask}</h3>
+              <p>
+                {s.store} · {s.period}
+              </p>
+            </div>
+            <div
+              class="flow-sources"
+              id={s.key + "-sources"}
+              role="group"
+              aria-label={`企业智脑查到的${s.sources.length}处数据`}
+            >
+              {["in", "out"].map((direction) => (
+                <svg
+                  class={"wires " + direction}
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  {branchPaths(s.sources.length / 2, direction === "in").map((d) => (
+                    <>
+                      <path d={d} />
+                      <path d={d} class="pulse" pathLength="100" />
+                    </>
+                  ))}
+                </svg>
+              ))}
+              {s.sources.map(([icon, source, detail, result]) => (
+                <div class="source-slip" data-kind={icon}>
+                  <div class="source-header">
+                    <Glyph name={icon} />
+                    {source}
+                    <Glyph name="check" />
+                  </div>
+                  <p>{detail}</p>
+                  <strong>{result}</strong>
+                </div>
+              ))}
+            </div>
+            <div class="flow-answer">
+              <div class="flow-label">
+                <img src="/assets/logo.png" width="24" height="32" alt="" />
+                企业智脑
+                <small>
+                  <span class="searching" aria-hidden="true">
+                    正在查找数据…
+                  </span>
+                  <span class="checked">已核对 {s.sources.length} 处数据</span>
+                </small>
+              </div>
+              <ol class="lookup" aria-hidden="true">
+                {s.steps.map((step) => (
+                  <li>
+                    <Glyph name="check" />
+                    {step}
+                  </li>
+                ))}
+              </ol>
+              <h3>
+                {s.lead}
+                <br />
+                <strong>{s.value}</strong> {s.unit}
+              </h3>
+              <p>{s.answer}</p>
+              <p class="recommendation">{s.action}</p>
+              {"href" in s && (
+                <a href={s.href} data-open-report={s.key === "sales" || undefined}>
+                  {s.link}
+                  <Glyph name="arrow" />
+                </a>
+              )}
+            </div>
           </div>
-          <div class="flow-bookend flow-answer">
-            <small>智能体答</small>
-            <h3>
-              {item.prefix} <strong>{item.value}</strong> {item.unit}
-            </h3>
-            <p>{item.summary}</p>
-            <span>{item.action}</span>
-          </div>
-        </div>
-      </article>
-    ))}
+          {s.key === "review" && (
+            <details class="reply-log">
+              <summary>查看 3 条顾客评价与回复</summary>
+              <div>
+                {reviewExamples.map((example, i) => (
+                  <details name="reply" open={i === 1}>
+                    <summary>
+                      <ReviewRating rating={example.rating} />
+                      {example.review}
+                    </summary>
+                    <p class="auto-answer">{example.reply}</p>
+                  </details>
+                ))}
+              </div>
+            </details>
+          )}
+        </article>
+      ))}
+    </div>
   </div>
 </section>

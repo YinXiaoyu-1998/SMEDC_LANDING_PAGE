@@ -1,27 +1,62 @@
 ---
 import { navigation, registrationUrl } from "../content/site";
-
-const path = Astro.url.pathname;
-const isHome = path === "/" || path.endsWith("/index.html");
-const prefix = isHome ? "" : "/";
-const links = navigation.map((item) => ({ ...item, href: prefix + item.href }));
-const homeHref = prefix + "#main";
+import Glyph from "./Glyph.astro";
+import "../styles/chrome.css";
+const prefix = Astro.url.pathname.startsWith("/guides/") ? "/" : "";
 ---
 
 <header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href={homeHref} aria-label="企业智脑首页">
-      <img src="/assets/logo.png" width="40" height="53" alt="" />
-      <span>企业智脑</span>
+  <div class="wrap topbar">
+    <a class="wordmark" href={prefix + "#main"} aria-label="企业智脑首页">
+      <img src="/assets/logo.png" width="34" height="46" alt="" />
+      企业智脑<span>SMEDC</span>
     </a>
-    <nav aria-label="主导航">
-      {links.map((item) => (
-        <a href={item.href}>{item.label}</a>
-      ))}
-      <a class="registration-link" href={registrationUrl}>
+    <div class="access">
+      <a class="signup" href={registrationUrl}>
         注册
       </a>
+      <a class="cta dark" href={prefix + "#contact"}>
+        预约演示
+        <Glyph name="up" />
+      </a>
+      <button
+        type="button"
+        id="toggle-nav"
+        hidden
+        aria-label="导航菜单"
+        aria-expanded="false"
+        aria-controls="sections"
+      >
+        <Glyph name="menu" />
+      </button>
+    </div>
+    <nav id="sections" aria-label="主导航">
+      {navigation.map((item) => (
+        <a href={prefix + item.href}>{item.label}</a>
+      ))}
     </nav>
   </div>
-  <div class="reading-progress" aria-hidden="true"></div>
 </header>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("#toggle-nav")!;
+  function menu(open: boolean) {
+    toggle.setAttribute("aria-expanded", String(open));
+    document.querySelector("#sections")!.classList.toggle("expanded", open);
+  }
+  toggle.hidden = false;
+  toggle.addEventListener("click", () => menu(toggle.getAttribute("aria-expanded") !== "true"));
+  const bar = document.querySelector<HTMLElement>(".topbar")!;
+  bar.addEventListener("focusout", (event) => {
+    if (event.relatedTarget instanceof Node && !bar.contains(event.relatedTarget)) menu(false);
+  });
+  matchMedia("(max-width: 900px)").addEventListener("change", () => menu(false));
+  document.addEventListener("click", (event) => {
+    if (!toggle.contains(event.target as Node)) menu(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+      menu(false);
+      toggle.focus();
+    }
+  });
+</script>
