@@ -15,6 +15,13 @@ npm run dev
 
 开发时打开 Astro 输出的本地地址。要预览实际发布的 HTML 路径和样例，运行 `npm run build`，再运行 `npm run preview`（需要 Python 3），打开 <http://127.0.0.1:4173/>。
 
+## 界面与交互
+
+- **页面骨架**。首页和指南共用 [BaseLayout](src/layouts/BaseLayout.astro)、[页头](src/components/SiteHeader.astro)和[页尾](src/components/SiteFooter.astro)。新增同类内容先改下表中的数据源，让现有组件渲染。修改共用导航后，两页都要试一次菜单、页内跳转和返回。
+- **操作和颜色**。链接用于跳转，按钮用于切换或打开当前页面的内容。复用 [chrome.css](src/styles/chrome.css) 的 `.cta`、`.cta.dark` 和 [Glyph](src/components/Glyph.astro)。从 [theme.css](src/styles/theme.css) 取色，主操作用 `--color-primary`，选中背景用 `--color-brand-soft`，保留键盘焦点。官网可用更大的标题和插图，功能状态、计价数字、图例与第三方标志保持各自含义。
+- **样例和弹窗**。功能图复用 [FeatureImage](src/components/FeatureImage.astro) 和 [图片预览](src/components/ImageDialog.astro)。驾驶舱沿用 [Dashboard](src/components/Dashboard.astro) 和 [报告弹窗](src/components/ReportDialog.astro)。切换三个预览，核对弹窗和独立窗口打开同一视图。检查 Esc 逐层关闭、焦点回到原入口，保留沙箱与内容安全策略。
+- **品牌更新**。按[资源说明](https://github.com/YinXiaoyu-1998/SMEDC_FRONTEND/blob/main/design/README.md)核对导出的海马与 [logo.png](public/assets/logo.png)，同时查看页头、餐厅招牌、指南、图标及报告内的标识。用下方两种预览分别核对线上路径与离线文件。
+
 ## 内容维护
 
 | 修改内容           | 入口                                                                                                                                                                                          |
