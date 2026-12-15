@@ -109,7 +109,7 @@ def package(source: Path) -> None:
                               rf"\g<1>{SMEDC_LOGO}\2", html)
     if logo_count != 1:
         raise ValueError("expected one inline brand logo")
-    html = html.replace("</head>", f'  <link rel="icon" href="{SMEDC_LOGO}">\n'
+    html = html.replace("</head>", '  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon.png">\n'
                         '  <link rel="stylesheet" href="weekly-report.css">\n'
                         '  <script defer src="weekly-report.js"></script>\n</head>', 1)
 

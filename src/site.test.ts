@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -79,10 +80,28 @@ describe("public marketing page", () => {
     expect(html).not.toMatch(/<style\b/);
     expect(html).not.toMatch(inlineScript);
     expect(html).not.toMatch(/\sstyle=/);
-    expect(html).toContain('rel="icon"');
-    expect(html).toContain('href="/assets/logo.png"');
     expect(html).not.toContain("steam.svg");
     expect(html).toMatch(/<link rel="stylesheet" href="\/_astro\//);
+  });
+
+  it("uses the same content-versioned square tab icon on every public page", async () => {
+    const icon = await readFile(join(output, "assets/favicon.png"));
+    expect([icon.readUInt32BE(16), icon.readUInt32BE(20)]).toEqual([32, 32]);
+    const revision = createHash("sha256").update(icon).digest("hex").slice(0, 16);
+    for (const file of [
+      "index.html",
+      "guides/automation-user-guide.html",
+      "samples/weekly-report.html"
+    ]) {
+      const html = await read(file);
+      const links = html.match(/<link\b[^>]*rel="icon"[^>]*>/g) ?? [];
+      expect(links, file).toHaveLength(1);
+      const href = links[0]?.match(/href="([^"]+)"/)?.[1];
+      assert(href);
+      expect(new URL(href, `https://smedatacenter.xyz/${file}`).href).toBe(
+        `https://smedatacenter.xyz/assets/favicon.png?v=${revision}`
+      );
+    }
   });
 
   it("publishes crawlable sources and guide routes without requiring JavaScript", async () => {
@@ -214,7 +233,6 @@ describe("public marketing page", () => {
     expect(guide).toContain('property="og:title" content="企业智脑自动任务｜餐饮管理人员使用指南"');
     expect(guide).toContain('class="site-header"');
     expect(guide).toContain('src="/assets/logo.png"');
-    expect(guide).toContain('href="/assets/logo.png"');
     expect(guide).toContain('class="site-footer"');
     expect(guide).toContain("北京殷实麦家管理咨询有限责任公司");
     expect(guide).toContain('id="chooser"');
