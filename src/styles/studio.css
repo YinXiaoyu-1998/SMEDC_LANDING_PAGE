@@ -20,8 +20,7 @@
 .eyebrow,
 .connections-head,
 .connections-actions,
-.connections-agents,
-.agent-chip,
+.agent,
 .float,
 .mini,
 .picker,
@@ -298,68 +297,36 @@ h1 em svg {
   font-size: 14px;
 }
 .connections-agents {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.agent {
+  justify-content: center;
   gap: 12px;
-}
-.agent-chip {
-  gap: 10px;
-  padding: 10px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-surface);
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
-  color: var(--color-ink);
-  transition:
-    transform 0.2s,
-    border-color 0.2s,
-    background 0.2s;
+  letter-spacing: -0.02em;
+  color: #33363c;
 }
-.agent-chip:hover {
-  transform: translateY(-2px);
-  border-color: var(--color-primary);
-  background: var(--color-brand-soft);
-}
-.agent-chip.is-copied {
-  border-color: var(--color-primary);
-  background: var(--color-brand-soft);
-}
-.agent-chip img {
-  width: 26px;
-  height: 26px;
+.agent img {
+  width: 38px;
+  height: 38px;
   object-fit: contain;
   border-radius: 20%;
-}
-.agent-chip-action {
-  display: inline-flex;
-  width: 18px;
-  height: 18px;
-  color: var(--muted);
-}
-.agent-chip-action .glyph {
-  width: 18px;
-  height: 18px;
-}
-.agent-chip:hover .agent-chip-action {
-  color: var(--color-primary);
 }
 .copy-swap {
   display: inline-flex;
 }
-.copy-swap .glyph:last-child,
-.agent-chip-action .glyph:last-child {
+.copy-swap .glyph:last-child {
   display: none;
 }
-.is-copied .copy-swap .glyph:first-child,
-.agent-chip.is-copied .agent-chip-action .glyph:first-child {
+.connections-copy.is-copied .copy-swap .glyph:first-child {
   display: none;
 }
-.is-copied .copy-swap .glyph:last-child,
-.agent-chip.is-copied .agent-chip-action .glyph:last-child {
+.connections-copy.is-copied .copy-swap .glyph:last-child {
   display: inline-flex;
-}
-.agent-chip.is-copied .agent-chip-action {
-  color: var(--color-primary);
 }
 .connections-status {
   min-height: 24px;
@@ -687,9 +654,13 @@ main > section h2 {
   .connections {
     gap: 18px;
   }
-  .agent-chip {
-    gap: 8px;
-    padding: 9px 13px;
+  .agent {
+    gap: 9px;
+    font-size: 16px;
+  }
+  .agent img {
+    width: 32px;
+    height: 32px;
   }
 }
 @media (max-width: 900px) {
@@ -716,6 +687,14 @@ main > section h2 {
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
+  }
+  .agent {
+    gap: 8px;
+    font-size: 15px;
+  }
+  .agent img {
+    width: 28px;
+    height: 28px;
   }
   .plans,
   .talk,
@@ -841,12 +820,13 @@ main > section h2 {
     gap: 14px;
   }
   .connections-agents {
+    display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 10px;
+    gap: 14px 24px;
   }
-  .agent-chip {
-    font-size: 14px;
-    padding: 8px 12px;
+  .agent {
+    font-size: 15px;
   }
   .connections-status {
     text-align: center;
@@ -1095,8 +1075,7 @@ main > section h2 {
     animation: none !important;
   }
   .float,
-  .cta,
-  .agent-chip {
+  .cta {
     transition: none !important;
   }
 }

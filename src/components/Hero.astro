@@ -98,10 +98,10 @@ import Glyph from "./Glyph.astro";
       <div class="connections-intro">
         <p class="connections-title">连接你常用的智能体</p>
         <p class="connections-hint" data-install-hint="static">
-          点智能体图标，看它怎么一步步接入企业智脑。
+          这些智能体都能接入企业智脑。点「看安装演示」，看它怎么一步步接好。
         </p>
         <p class="connections-hint" data-install-hint="copy" hidden>
-          点你的智能体图标，安装请求自动复制，发给它就能接入门店数据。
+          点「复制安装请求」，把请求发给你常用的智能体，就能接入门店数据。
         </p>
       </div>
       <div class="connections-actions">
@@ -118,16 +118,12 @@ import Glyph from "./Glyph.astro";
         </a>
       </div>
     </div>
-    <div class="connections-agents" role="group" aria-label="你常用的智能体">
+    <div class="connections-agents">
       {agents.map((agent) => (
-        <a class="agent-chip" href="#integrations" data-agent={agent.name}>
-          <img src={agent.src} width="30" height="30" alt="" />
-          <span>{agent.name}</span>
-          <span class="agent-chip-action" hidden aria-hidden="true">
-            <Glyph name="copy" />
-            <Glyph name="check" />
-          </span>
-        </a>
+        <span class="agent">
+          <img src={agent.src} width="38" height="38" alt="" />
+          {agent.name}
+        </span>
       ))}
     </div>
     <p class="connections-status" role="status" aria-live="polite"></p>

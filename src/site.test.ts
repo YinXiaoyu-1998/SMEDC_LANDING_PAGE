@@ -93,11 +93,14 @@ describe("public marketing page", () => {
     );
     expect(strip).toContain('id="copy-install-request"');
     expect(strip).toContain("复制安装请求");
-    expect(strip).toContain("点你的智能体图标，安装请求自动复制");
+    expect(strip).toContain("点「复制安装请求」");
     expect(strip).toContain("看安装演示");
     for (const agent of ["WorkBuddy", "TRAE", "豆包工作", "Qoder", "Codex"]) {
-      expect(strip).toContain(`data-agent="${agent}"`);
+      expect(strip).toContain(agent);
     }
+    // The agent icons are static examples; only the orange button copies.
+    expect(strip).not.toContain("data-agent=");
+    expect(strip).not.toContain('role="button"');
     expect(strip).toContain('role="status"');
     expect(html.indexOf('id="copy-install-request"')).toBeLessThan(html.indexOf('id="catalogue"'));
   });
