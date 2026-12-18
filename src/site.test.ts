@@ -84,6 +84,26 @@ describe("public marketing page", () => {
     expect(html).toMatch(/<link rel="stylesheet" href="\/_astro\//);
   });
 
+  it("surfaces the install request copy action on the first screen", async () => {
+    const html = await read("index.html");
+    const strip = html.slice(
+      html.indexOf('class="wrap connections"'),
+      html.indexOf('id="combined-work"')
+    );
+    expect(strip).toContain('id="copy-install-request"');
+    expect(strip).toContain("复制安装请求");
+    expect(strip).toContain("点「复制安装请求」");
+    expect(strip).toContain("看安装演示");
+    for (const agent of ["WorkBuddy", "TRAE", "豆包工作", "Qoder", "Codex"]) {
+      expect(strip).toContain(agent);
+    }
+    // The agent icons are static examples; only the orange button copies.
+    expect(strip).not.toContain("data-agent=");
+    expect(strip).not.toContain('role="button"');
+    expect(strip).toContain('role="status"');
+    expect(html.indexOf('id="copy-install-request"')).toBeLessThan(html.indexOf('id="catalogue"'));
+  });
+
   it("uses the same content-versioned square tab icon on every public page", async () => {
     const icon = await readFile(join(output, "assets/favicon.png"));
     expect([icon.readUInt32BE(16), icon.readUInt32BE(20)]).toEqual([32, 32]);

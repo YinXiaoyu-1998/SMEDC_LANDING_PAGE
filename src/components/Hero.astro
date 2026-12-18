@@ -24,7 +24,7 @@ import Glyph from "./Glyph.astro";
       <p data-entrance>
         哪道菜带火了午市？周末牛肉该补多少？
         <br class="wide" />
-        企业智脑查遍收银、外卖和库存，把建议发到企微。
+        企业智脑查遍收银、外卖和库存，为您提供最完整可靠的结论。
       </p>
       <div class="actions" data-entrance>
         <a href="#contact" class="cta">
@@ -94,14 +94,41 @@ import Glyph from "./Glyph.astro";
     </div>
   </div>
   <div class="wrap connections">
-    <p>连接你常用的智能体</p>
-    <div>
-      {agents.map((agent) => (
-        <a href="#integrations">
-          <img src={agent.src} width="34" height="34" alt="" />
-          {agent.name}
+    <div class="connections-head">
+      <div class="connections-intro">
+        <p class="connections-title">连接你常用的智能体</p>
+        <p class="connections-hint" data-install-hint="static">
+          这些智能体都能接入企业智脑。点「看安装演示」，看它怎么一步步接好。
+        </p>
+        <p class="connections-hint" data-install-hint="copy" hidden>
+          点「复制安装请求」，把请求发给你常用的智能体，就能接入门店数据。
+        </p>
+      </div>
+      <div class="connections-actions">
+        <button type="button" id="copy-install-request" class="cta connections-copy" hidden>
+          <span class="copy-swap" aria-hidden="true">
+            <Glyph name="copy" />
+            <Glyph name="check" />
+          </span>
+          复制安装请求
+        </button>
+        <a class="text-link" href="#integrations">
+          看安装演示
+          <Glyph name="up" />
         </a>
+      </div>
+    </div>
+    <div class="connections-agents">
+      {agents.map((agent) => (
+        <span class="agent">
+          <img src={agent.src} width="38" height="38" alt="" />
+          {agent.name}
+        </span>
       ))}
     </div>
+    <p class="connections-status" role="status" aria-live="polite"></p>
   </div>
+  <script>
+    import "../scripts/install-copy";
+  </script>
 </section>

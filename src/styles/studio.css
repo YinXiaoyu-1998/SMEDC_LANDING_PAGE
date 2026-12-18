@@ -18,9 +18,9 @@
 }
 .actions,
 .eyebrow,
-.connections,
-.connections div,
-.connections a,
+.connections-head,
+.connections-actions,
+.agent,
 .float,
 .mini,
 .picker,
@@ -37,8 +37,7 @@
   display: flex;
   align-items: center;
 }
-.connections,
-.connections div,
+.connections-head,
 .line,
 .count,
 #catalogue > summary {
@@ -271,33 +270,68 @@ h1 em svg {
 }
 .connections {
   border-top: 1px solid var(--line);
-  padding: 42px 0 50px;
-  gap: 5vw;
+  padding: 34px 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
-.connections p {
-  font-size: 15px;
-  color: #65686e;
-  white-space: nowrap;
+.connections-head {
+  align-items: flex-end;
+  gap: 24px;
 }
-.connections div {
-  flex: 1;
+.connections-title {
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--color-ink);
+}
+.connections-hint {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.connections-actions {
+  gap: 22px;
+  flex-shrink: 0;
+}
+.connections-actions .text-link {
+  font-size: 14px;
+}
+.connections-agents {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.agent {
+  justify-content: center;
   gap: 12px;
-}
-.connections a {
-  gap: 11px;
-  font: 600 clamp(17px, 1.5vw, 23px)/1.4 var(--sans);
-  letter-spacing: -0.03em;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: #33363c;
-  transition: transform 0.25s;
 }
-.connections a:hover {
-  transform: translateY(-4px);
-}
-.connections img {
-  height: 1.65em;
-  width: 1.65em;
+.agent img {
+  width: 38px;
+  height: 38px;
   object-fit: contain;
   border-radius: 20%;
+}
+.copy-swap {
+  display: inline-flex;
+}
+.copy-swap .glyph:last-child {
+  display: none;
+}
+.connections-copy.is-copied .copy-swap .glyph:first-child {
+  display: none;
+}
+.connections-copy.is-copied .copy-swap .glyph:last-child {
+  display: inline-flex;
+}
+.connections-status {
+  min-height: 24px;
+  font-size: 13.5px;
+  color: var(--color-primary);
 }
 
 .showcase,
@@ -618,10 +652,15 @@ main > section h2 {
     gap: 10px;
   }
   .connections {
-    gap: 3.5vw;
+    gap: 18px;
   }
-  .connections a {
-    gap: 8px;
+  .agent {
+    gap: 9px;
+    font-size: 16px;
+  }
+  .agent img {
+    width: 32px;
+    height: 32px;
   }
 }
 @media (max-width: 900px) {
@@ -641,12 +680,21 @@ main > section h2 {
     font-size: 15px;
   }
   .connections {
-    flex-direction: column;
-    gap: 20px;
-    padding: 30px 0;
+    gap: 18px;
+    padding: 28px 0 32px;
   }
-  .connections div {
-    width: 100%;
+  .connections-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .agent {
+    gap: 8px;
+    font-size: 15px;
+  }
+  .agent img {
+    width: 28px;
+    height: 28px;
   }
   .plans,
   .talk,
@@ -756,19 +804,32 @@ main > section h2 {
     top: 25%;
   }
   .connections {
-    gap: 15px;
-    padding: 25px 0 30px;
+    gap: 16px;
+    padding: 24px 0 30px;
   }
-  .connections p {
+  .connections-head {
+    align-items: center;
+    text-align: center;
+  }
+  .connections-hint {
     font-size: 13px;
   }
-  .connections div {
+  .connections-actions {
     flex-wrap: wrap;
     justify-content: center;
-    gap: 14px 20px;
+    gap: 14px;
   }
-  .connections a {
+  .connections-agents {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px 24px;
+  }
+  .agent {
     font-size: 15px;
+  }
+  .connections-status {
+    text-align: center;
   }
   .showcase,
   #pricing,
@@ -1014,8 +1075,7 @@ main > section h2 {
     animation: none !important;
   }
   .float,
-  .cta,
-  .connections a {
+  .cta {
     transition: none !important;
   }
 }
