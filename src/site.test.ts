@@ -85,6 +85,23 @@ describe("public marketing page", () => {
     expect(html).toMatch(/<link rel="stylesheet" href="\/_astro\//);
   });
 
+  it("surfaces the install request copy action on the first screen", async () => {
+    const html = await read("index.html");
+    const strip = html.slice(
+      html.indexOf('class="wrap connections"'),
+      html.indexOf('id="combined-work"')
+    );
+    expect(strip).toContain('id="copy-install-request"');
+    expect(strip).toContain("复制安装请求");
+    expect(strip).toContain("点你的智能体图标，安装请求自动复制");
+    expect(strip).toContain("看安装演示");
+    for (const agent of ["WorkBuddy", "TRAE", "豆包工作", "Qoder", "Codex"]) {
+      expect(strip).toContain(`data-agent="${agent}"`);
+    }
+    expect(strip).toContain('role="status"');
+    expect(html.indexOf('id="copy-install-request"')).toBeLessThan(html.indexOf('id="catalogue"'));
+  });
+
   it("publishes crawlable sources and guide routes without requiring JavaScript", async () => {
     const home = "https://smedatacenter.xyz/";
     const guidePath = "guides/automation-user-guide.html";
