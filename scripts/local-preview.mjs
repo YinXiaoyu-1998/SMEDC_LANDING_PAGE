@@ -15,7 +15,9 @@ const report = resolve(preview, "samples/weekly-report.html");
 const css = await readFile(resolve(preview, "samples/weekly-report.css"), "utf8");
 const js = await readFile(resolve(preview, "samples/weekly-report.js"), "utf8");
 const mark = await readFile(resolve(preview, "assets/logo.png"), "base64");
+const icon = await readFile(resolve(preview, "assets/favicon.png"), "base64");
 const standalone = (await readFile(report, "utf8"))
+  .replace(/\.\.\/assets\/favicon\.png\?v=[a-f0-9]+/, "data:image/png;base64," + icon)
   .replaceAll("../assets/logo.png", "data:image/png;base64," + mark)
   .replace('<link rel="stylesheet" href="weekly-report.css">', () => `<style>${css}</style>`)
   .replace('<script defer src="weekly-report.js"></script>', "")
