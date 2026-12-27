@@ -6,7 +6,7 @@ const base = quote(plan.stores);
 
 <section id="pricing">
   <div class="wrap plans">
-    <div data-reveal>
+    <div>
       <h2>
         输入门店数，
         <br />
@@ -54,6 +54,8 @@ const base = quote(plan.stores);
             min="1"
             max="99999"
             value={plan.stores}
+            required
+            aria-describedby="store-hint"
             readonly
           />
           <button aria-label="增加一家门店" type="button" disabled data-step="1">
@@ -61,6 +63,9 @@ const base = quote(plan.stores);
           </button>
         </div>
       </div>
+      <p id="store-hint" role="status" hidden>
+        请输入 1 到 99,999 之间的整数。
+      </p>
       <div class="monthly">
         <output for="stores" id="monthly">
           {yuan(base.monthly)}

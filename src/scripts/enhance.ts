@@ -1,87 +1,4 @@
-"use strict";
-
-import { contact } from "../content/site";
-
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
-
-const move = (
-  element: Element | null,
-  frames: Keyframe[],
-  options: KeyframeAnimationOptions = {}
-) => {
-  if (reducedMotion.matches || !element || typeof element.animate !== "function") return null;
-  return element.animate(frames, { duration: 400, easing: ease, ...options });
-};
-
-const reveal = (element: Element) => {
-  element.classList.remove("is-pending");
-  element.classList.add("is-revealed");
-};
-
-const revealContaining = (target: Element | null) => {
-  for (let element = target; element; element = element.parentElement) {
-    if (element.matches("[data-reveal]")) reveal(element);
-  }
-};
-
-const reveals = [...document.querySelectorAll("[data-reveal]")];
-let revealObserver: IntersectionObserver | undefined;
-if (!reducedMotion.matches && "IntersectionObserver" in window) {
-  revealObserver = new IntersectionObserver(
-    (entries) => {
-      let stagger = 0;
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        (entry.target as HTMLElement).style.transitionDelay = Math.min(stagger++ * 70, 210) + "ms";
-        reveal(entry.target);
-        revealObserver?.unobserve(entry.target);
-      });
-    },
-    { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
-  );
-  reveals.forEach((element) => {
-    if (element.getBoundingClientRect().top > window.innerHeight * 0.9) {
-      element.classList.add("is-pending");
-      revealObserver?.observe(element);
-    }
-  });
-}
-
-document.addEventListener("focusin", (event) => revealContaining(event.target as Element | null));
-const revealHash = () => {
-  if (!window.location.hash) return;
-  revealContaining(document.getElementById(window.location.hash.slice(1)));
-};
-window.addEventListener("hashchange", revealHash);
-revealHash();
-
-const entranceAnimations = [...document.querySelectorAll("[data-entrance]")].map((element, index) =>
-  move(
-    element,
-    [
-      { opacity: 0, transform: "translateY(24px)" },
-      { opacity: 1, transform: "translateY(0)" }
-    ],
-    { duration: 850, delay: index * 100, fill: "backwards" }
-  )
-);
-
-const copyButton = document.getElementById("copy-contact");
-const copyStatus = document.getElementById("copy-status");
-if (copyButton && copyStatus) {
-  copyButton.hidden = false;
-  copyButton.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(
-        `企业智脑 · ${contact.name}\n电话：${contact.phone}\n邮箱：${contact.email}`
-      );
-      copyStatus.textContent = "已复制联系方式，可粘贴到您的通讯工具。";
-    } catch {
-      copyStatus.textContent = "暂时无法自动复制，请选中上方电话或邮箱手动复制。";
-    }
-  });
-}
+import "./copy";
 
 const navigation = [...document.querySelectorAll(".site-header nav a")];
 const navigationSections = navigation
@@ -108,118 +25,68 @@ const requestScroll = () => {
 window.addEventListener("scroll", requestScroll, { passive: true });
 window.addEventListener("resize", requestScroll, { passive: true });
 window.addEventListener("load", requestScroll, { once: true });
-reducedMotion.addEventListener("change", () => {
-  if (reducedMotion.matches) {
-    revealObserver?.disconnect();
-    reveals.forEach(reveal);
-    entranceAnimations.forEach((animation) => animation?.cancel());
-  }
-  requestScroll();
-});
+document.addEventListener("toggle", requestScroll, true);
 renderScroll();
 
-document.querySelectorAll("details").forEach((detail) => {
-  detail.addEventListener("toggle", () => {
-    if (!detail.open) return;
-    const content = detail.querySelector(":scope > :not(summary)");
-    move(
-      content,
-      [
-        { opacity: 0, transform: "translateY(-8px)" },
-        { opacity: 1, transform: "translateY(0)" }
-      ],
-      { duration: 380 }
-    );
-    requestScroll();
-  });
-});
-
-const dialog = document.getElementById("report-dialog") as HTMLDialogElement | null;
-const frame = document.getElementById("report-frame") as HTMLIFrameElement | null;
-const reportStatus = document.getElementById("report-status");
-const closeButton = document.getElementById("close-report");
+const dialog = document.querySelector<HTMLDialogElement>("#report-dialog");
+const template = document.querySelector<HTMLIFrameElement>("#report-frame");
+const status = document.getElementById("report-status");
+const close = document.getElementById("close-report");
+const retry = document.getElementById("retry-report");
 const standalone = document.querySelector<HTMLAnchorElement>("#report-standalone");
-if (dialog && frame && closeButton && typeof dialog.showModal === "function") {
-  let returnFocus: HTMLElement | null = null;
-  let closing = false;
-  const closeReport = () => {
-    if (!dialog.open || closing) return;
-    closing = true;
-    const animation = move(
-      dialog,
-      [
-        { opacity: 1, transform: "translateY(0) scale(1)" },
-        { opacity: 0, transform: "translateY(12px) scale(0.99)" }
-      ],
-      { duration: 180, easing: "ease-in", fill: "forwards" }
-    );
-    const finish = () => {
-      animation?.cancel();
-      dialog.close();
-    };
-    if (animation) animation.finished.then(finish, finish);
-    else finish();
+if (dialog && template && status && close && standalone && retry && "showModal" in dialog) {
+  let trigger: HTMLAnchorElement;
+  let frame = template;
+  let timer: number | undefined;
+  const loadReport = () => {
+    clearTimeout(timer);
+    status.hidden = false;
+    status.textContent = "正在打开驾驶舱…";
+    if (document.activeElement === retry) close.focus({ preventScroll: true });
+    retry.hidden = true;
+    // A new browsing context rejects late messages from a previous preview.
+    const next = template.cloneNode(false) as HTMLIFrameElement;
+    next.src = standalone.href;
+    next.hidden = true;
+    frame.replaceWith(next);
+    frame = next;
+    timer = window.setTimeout(() => {
+      status.textContent = "驾驶舱暂未打开。请重试，或在独立窗口查看。";
+      retry.hidden = false;
+    }, 8000);
   };
-  const openReport = (link: HTMLAnchorElement) => {
-    if (dialog.open) return;
-    returnFocus = link;
-    frame.src = link.href;
-    if (standalone) standalone.href = link.href;
-    document.body.classList.add("reader-open");
-    dialog.showModal();
-    closeButton.focus({ preventScroll: true });
-    move(
-      dialog,
-      [
-        { opacity: 0, transform: "translateY(24px) scale(0.98)" },
-        { opacity: 1, transform: "translateY(0) scale(1)" }
-      ],
-      { duration: 420 }
-    );
-  };
-  document.addEventListener("click", (event) => {
-    const target = event.target as Element | null;
-    const link = target?.closest?.("[data-open-report]");
-    if (!(link instanceof HTMLAnchorElement)) return;
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return;
-    }
-    event.preventDefault();
-    openReport(link);
-  });
-  document.querySelectorAll("[data-open-report]").forEach((link) => {
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-open-report]")) {
     link.setAttribute("aria-haspopup", "dialog");
-  });
-  frame.addEventListener("load", () => {
-    if (!frame.hasAttribute("src")) return;
-    frame.hidden = false;
-    if (reportStatus) reportStatus.hidden = true;
-  });
-  closeButton.addEventListener("click", closeReport);
-  dialog.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    closeReport();
-  });
+    link.addEventListener("click", (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
+      event.preventDefault();
+      trigger = link;
+      standalone.href = link.href;
+      loadReport();
+      dialog.showModal();
+      close.focus({ preventScroll: true });
+    });
+  }
+  retry.addEventListener("click", loadReport);
+  close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => {
-    if (event.target !== dialog) return;
-    const bounds = dialog.getBoundingClientRect();
-    if (
-      event.clientX < bounds.left ||
-      event.clientX > bounds.right ||
-      event.clientY < bounds.top ||
-      event.clientY > bounds.bottom
-    ) {
-      closeReport();
-    }
+    if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener("close", () => {
-    closing = false;
-    document.body.classList.remove("reader-open");
-    returnFocus?.focus({ preventScroll: true });
+    if (dialog.open) return;
+    clearTimeout(timer);
+    if (document.activeElement === document.body) trigger.focus({ preventScroll: true });
   });
   window.addEventListener("message", (event) => {
-    if (event.source === frame.contentWindow && event.data?.type === "smedc-report:close") {
-      closeReport();
+    if (!dialog.open || event.source !== frame.contentWindow) return;
+    if (event.data?.type === "smedc-report:close") dialog.close();
+    if (event.data?.type === "smedc-report:ready") {
+      clearTimeout(timer);
+      if (document.activeElement === retry) close.focus({ preventScroll: true });
+      status.hidden = retry.hidden = true;
+      frame.hidden = false;
     }
   });
 }

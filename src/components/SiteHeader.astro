@@ -28,6 +28,7 @@ const prefix = Astro.url.pathname.startsWith("/guides/") ? "/" : "";
         aria-controls="sections"
       >
         <Glyph name="menu" />
+        <Glyph name="plus" />
       </button>
     </div>
     <nav id="sections" aria-label="主导航">
@@ -39,9 +40,15 @@ const prefix = Astro.url.pathname.startsWith("/guides/") ? "/" : "";
 </header>
 <script>
   const toggle = document.querySelector<HTMLButtonElement>("#toggle-nav")!;
+  const compact = matchMedia("(max-width: 900px)");
+  const sections = document.getElementById("sections")!;
+  const signup = document.querySelector<HTMLElement>(".signup")!;
+  const access = document.querySelector<HTMLElement>(".access")!;
   function menu(open: boolean) {
     toggle.setAttribute("aria-expanded", String(open));
-    document.querySelector("#sections")!.classList.toggle("expanded", open);
+    toggle.setAttribute("aria-label", open ? "关闭导航菜单" : "导航菜单");
+    sections.classList.toggle("expanded", open);
+    sections.inert = compact.matches && !open;
   }
   toggle.hidden = false;
   toggle.addEventListener("click", () => menu(toggle.getAttribute("aria-expanded") !== "true"));
@@ -49,7 +56,23 @@ const prefix = Astro.url.pathname.startsWith("/guides/") ? "/" : "";
   bar.addEventListener("focusout", (event) => {
     if (event.relatedTarget instanceof Node && !bar.contains(event.relatedTarget)) menu(false);
   });
-  matchMedia("(max-width: 900px)").addEventListener("change", () => menu(false));
+  function layout() {
+    const focused = document.activeElement;
+    if (compact.matches) {
+      access.after(sections);
+      sections.append(signup);
+    } else {
+      access.before(sections);
+      access.prepend(signup);
+    }
+    menu(false);
+    if (focused instanceof HTMLElement && sections.contains(focused) && compact.matches)
+      toggle.focus();
+    else if (focused === toggle && !compact.matches) sections.querySelector("a")?.focus();
+    else if (focused instanceof HTMLElement && bar.contains(focused)) focused.focus();
+  }
+  layout();
+  compact.addEventListener("change", layout);
   document.addEventListener("click", (event) => {
     if (!toggle.contains(event.target as Node)) menu(false);
   });

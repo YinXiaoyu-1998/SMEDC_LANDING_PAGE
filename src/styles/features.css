@@ -139,11 +139,10 @@
     color: var(--color-primary);
   }
 
-  body:has(.image-dialog[open]) {
-    overflow-y: hidden;
-  }
-
   .image-dialog {
+    position: fixed;
+    inset: 0;
+    flex-direction: column;
     width: min(1440px, calc(100% - 24px));
     max-width: none;
     max-height: calc(100dvh - 24px);
@@ -157,7 +156,6 @@
 
   .image-dialog[open] {
     display: flex;
-    flex-direction: column;
   }
 
   .image-dialog::backdrop {

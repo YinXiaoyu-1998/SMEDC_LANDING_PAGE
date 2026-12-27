@@ -6,7 +6,7 @@ const labels = ["全店总览", "单店表现", "经营建议"];
 ---
 
 <section id="features" class="explore wrap">
-  <div data-reveal>
+  <div>
     <h2>从一家店，到一百家店</h2>
     <p>
       周一早上，经营周报已经发到企业微信。先看哪家店掉了队，再点进去看是哪个餐段、哪道菜拖了后腿。
@@ -69,8 +69,8 @@ const labels = ["全店总览", "单店表现", "经营建议"];
 <style>
   .dashboard {
     padding: 0 clamp(10px, 1.4vw, 22px);
-    background: #faf9f7;
-    border: 1px solid #ece9e5;
+    background: var(--color-surface);
+    border: 1px solid var(--line);
     border-radius: 22px;
     box-shadow: 0 18px 42px #4d2a0c0d;
     min-width: 0;
@@ -110,7 +110,7 @@ const labels = ["全店总览", "单店表现", "经营建议"];
     margin-top: 14px;
     background: white;
     border: 1px solid var(--line);
-    animation: lift 0.42s var(--ease);
+    animation: preview-in var(--enter) var(--ease);
   }
   .dashboard span {
     justify-content: space-between;

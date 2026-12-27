@@ -2,12 +2,11 @@
 
 @layer landing {
   :root {
-    --paper: #ffffff;
+    --paper: var(--color-surface);
     --muted: #5c5851;
     --line: #d4d0c8;
     --serif: "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif;
     --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --selection: var(--color-brand-soft);
     --report-surface: #f5f7fa;
     --surface-hover: #e8e5df;
@@ -40,7 +39,7 @@
   body {
     margin: 0;
   }
-  body.reader-open {
+  body:has(dialog[open]) {
     overflow-y: hidden;
   }
   [hidden] {
@@ -125,7 +124,7 @@
     top: 12px;
     left: 16px;
     padding: 10px 16px;
-    background: white;
+    background: var(--paper);
     z-index: 100;
     transform: translateY(-160%);
   }
@@ -159,7 +158,7 @@
     background: var(--paper);
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 300ms var(--ease);
+    transition: transform var(--feedback) var(--ease);
   }
   nav a:hover::after,
   nav a[aria-current="location"]::after {
@@ -173,13 +172,13 @@
     gap: 10px;
     color: var(--color-primary);
     border-bottom: 1px solid currentColor;
-    transition: gap 240ms var(--ease);
+    transition: color var(--feedback) var(--ease);
   }
   .text-link .icon {
     filter: invert(41%) sepia(93%) saturate(2671%) hue-rotate(354deg) brightness(74%) contrast(104%);
   }
   .text-link:hover {
-    gap: 18px;
+    color: var(--color-primary-hover);
   }
   summary::-webkit-details-marker {
     display: none;
@@ -213,6 +212,7 @@
     max-width: 42em;
   }
   .report-dialog {
+    flex-direction: column;
     display: none;
     position: fixed;
     inset: 0;
@@ -228,7 +228,6 @@
   }
   .report-dialog[open] {
     display: flex;
-    flex-direction: column;
   }
   .report-dialog::backdrop {
     background: var(--report-backdrop);
@@ -271,7 +270,7 @@
     place-items: center;
     border: 1px solid var(--line);
     background: transparent;
-    transition: background 160ms;
+    transition: background-color var(--feedback) var(--ease);
   }
   .reader-actions button:hover {
     background: var(--surface-hover);
@@ -290,19 +289,6 @@
   .reader-status {
     padding: 48px 24px;
     text-align: center;
-  }
-  [data-reveal] {
-    transition:
-      opacity 750ms var(--ease),
-      transform 750ms var(--ease);
-  }
-  [data-reveal].is-pending {
-    opacity: 0;
-    transform: translateY(32px);
-  }
-  [data-reveal].is-revealed {
-    opacity: 1;
-    transform: none;
   }
   @media (max-width: 1100px) {
     h2 {
@@ -400,10 +386,6 @@
       transition-duration: 0.01ms !important;
       transition-delay: 0ms !important;
     }
-    [data-reveal].is-pending {
-      opacity: 1;
-      transform: none;
-    }
   }
 
   .visually-hidden {
@@ -446,8 +428,8 @@
     font-size: 14px;
     font-weight: 500;
     transition:
-      background 160ms,
-      color 160ms;
+      background-color var(--feedback) var(--ease),
+      color var(--feedback) var(--ease);
   }
   .setup-copy-button:hover {
     background: var(--color-brand-soft);
@@ -464,7 +446,9 @@
     padding-top: 16px;
   }
   .setup-demo-controls {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 5em;
+    flex: 1;
     align-items: center;
     gap: 16px;
   }
@@ -483,7 +467,8 @@
     white-space: nowrap;
   }
   .setup-demo-controls input {
-    width: 140px;
+    width: 100%;
+    min-width: 0;
     height: 44px;
     accent-color: var(--color-primary);
     cursor: pointer;
@@ -492,11 +477,6 @@
   .setup-demo-controls input:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 4px;
-  }
-  .setup-demo-status {
-    font-size: 13px;
-    min-height: 24px;
-    margin-top: 2px;
   }
   @media (max-width: 760px) {
     .setup-demo-heading {
@@ -512,11 +492,30 @@
     .setup-demo-footer {
       gap: 8px 20px;
     }
-    .setup-demo-controls {
-      flex: 1;
-    }
-    .setup-demo-controls input {
-      width: 100px;
-    }
   }
+}
+
+.reader-body > .cta,
+.image-dialog-content > .cta {
+  display: flex;
+  margin: 0 auto 32px;
+}
+@media screen and (prefers-color-scheme: dark) {
+  .reader-actions img,
+  .text-link .icon {
+    filter: brightness(0) invert(1);
+  }
+}
+
+/* Reserve the final line breaks while the request types, including narrow screens. */
+.setup-window .setup-request-text[data-full-text]::before {
+  content: attr(data-full-text);
+  visibility: hidden;
+  float: left;
+  width: 100%;
+  margin-right: -100%;
+  user-select: none;
+}
+.setup-window .setup-request-text[data-full-text] {
+  display: flow-root;
 }

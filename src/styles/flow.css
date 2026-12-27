@@ -64,7 +64,7 @@
   height: 16px;
   border-radius: 50%;
   background: white;
-  transition: transform 0.25s;
+  transition: transform var(--feedback) var(--ease);
 }
 .flow-toggle[aria-expanded="true"] span {
   background: var(--color-brand);
@@ -744,8 +744,43 @@
   }
   @keyframes answer-in {
     from {
+      visibility: hidden;
       opacity: 0;
       transform: translateY(12px) scale(0.96);
     }
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  #combined-work {
+    background:
+      radial-gradient(var(--line) 1px, transparent 1.3px) center/19px 19px,
+      var(--color-bg);
+  }
+  .flow-question,
+  .reply-log {
+    background: var(--color-surface);
+    border-color: var(--line);
+  }
+  .flow-answer {
+    background: var(--color-brand-soft);
+    border-color: var(--line);
+  }
+  .flow-label,
+  .flow-label small,
+  .flow-answer p,
+  .flow-question p {
+    color: var(--muted);
+  }
+  .flow-answer .recommendation {
+    color: var(--color-ink);
+  }
+  /* Keep the paper slips and source colours paired with dark type. */
+  .source-slip {
+    color: #292722;
+    --color-primary: #be3e06;
+  }
+  .lookup li svg {
+    color: var(--color-success);
   }
 }

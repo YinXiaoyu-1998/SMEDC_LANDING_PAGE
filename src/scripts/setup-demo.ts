@@ -16,6 +16,7 @@ if (root) {
   if (request) {
     const prompt = (request.textContent ?? "").replace(/\s+/g, " ").trim();
     request.textContent = prompt;
+    request.dataset.fullText = prompt;
     root.dataset.installPrompt = prompt;
 
     const timeline = gsap.timeline({ paused: true });
@@ -57,28 +58,10 @@ if (root) {
     window.__timelines["smedc-setup"] = timeline;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const copyPrompt = document.getElementById("copy-setup-prompt");
-    const demoStatus = document.getElementById("setup-demo-status");
-    if (copyPrompt) {
-      copyPrompt.hidden = false;
-      copyPrompt.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(prompt);
-          if (demoStatus) {
-            demoStatus.textContent = "安装请求已复制，可发给您平时用的智能体。";
-          }
-        } catch {
-          timeline.progress(1).pause();
-          if (demoStatus) {
-            demoStatus.textContent = "暂时无法自动复制，请选中对话中的完整安装请求手动复制。";
-          }
-        }
-      });
-    }
-
     const playback = document.querySelector<HTMLElement>("[data-demo-playback]");
     const playButton = document.getElementById("setup-play");
     const progressInput = document.getElementById("setup-progress") as HTMLInputElement | null;
+    const end = document.getElementById("setup-end");
     let visible = false;
     let wantsPlayback = true;
     let complete = false;
@@ -93,6 +76,7 @@ if (root) {
       if (playing) timeline.play();
       else timeline.pause();
       root.dataset.demoState = complete ? "complete" : playing ? "playing" : "paused";
+      if (end) end.hidden = complete;
       if (playButton) {
         playButton.textContent = complete ? "重播演示" : playing ? "暂停演示" : "播放演示";
       }
@@ -117,6 +101,10 @@ if (root) {
       wantsPlayback = false;
       syncPlayback();
     });
+    end?.addEventListener("click", () => {
+      timeline.progress(1).pause();
+      playButton?.focus({ preventScroll: true });
+    });
     playButton?.addEventListener("click", () => {
       if (complete) {
         timeline.pause(0);
@@ -133,7 +121,7 @@ if (root) {
           visible = entries[0]?.isIntersecting ?? false;
           syncPlayback();
         },
-        { threshold: 0.35 }
+        { threshold: 0 }
       );
       demoObserver.observe(root);
     } else {

@@ -9,9 +9,7 @@ import SetupDemo from "./SetupDemo.astro";
 <div class="features">
   <section class="feature-directory" id="directory-start" aria-labelledby="features-title">
     <div class="container">
-      <h2 id="features-title" data-reveal>
-        产品功能一览
-      </h2>
+      <h2 id="features-title">产品功能一览</h2>
       <nav aria-label="功能目录">
         {featureGroups.map((group) => (
           <a href={`#group-${group.features[0]!.id}`}>{group.title} ↓</a>
@@ -26,9 +24,7 @@ import SetupDemo from "./SetupDemo.astro";
       role="group"
       aria-label={group.title}
     >
-      <h2 class="feature-group-title" data-reveal>
-        {group.title}
-      </h2>
+      <h2 class="feature-group-title">{group.title}</h2>
       {group.features.map((feature) => {
         const isReport = feature.id === "reports";
         const isIntegration = feature.id === "integrations";
