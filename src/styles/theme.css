@@ -18,4 +18,54 @@
   /* Neutral surfaces and hairline borders. */
   --color-surface: #ffffff;
   --color-border: #e5e4df;
+  --color-on-primary: #fff;
+  --color-text-muted: #60646b;
+  --color-footer: #292722;
+  --color-control: #918f87;
+  --color-success: #10734d;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --press: 80ms;
+  --feedback: 120ms;
+  --enter: 200ms;
+  --exit: 140ms;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-bg: #181816;
+    --color-surface: #232321;
+    --color-ink: #fbfaf7;
+    --color-text-muted: #bbb9b1;
+    --color-border: #41413b;
+    --color-primary: #ff8847;
+    --color-primary-hover: #ffae78;
+    --color-brand-soft: #482b1f;
+    --color-on-primary: #281405;
+    --color-focus: #ffb578;
+    --color-control: #96938b;
+    --color-success: #78ddb2;
+    --color-footer: #10100f;
+    --muted: var(--color-text-muted);
+    --line: var(--color-border);
+    --report-surface: var(--color-surface);
+    --surface-hover: #30302d;
+    --image-surface: var(--color-surface);
+    --agent-surface: var(--color-surface);
+    --agent-question: var(--color-brand-soft);
+    --caption-ink: var(--muted);
+    --agent-label: var(--muted);
+    --image-rule: var(--line);
+    --image-rule-hover: var(--color-control);
+    --agent-rule: var(--line);
+    --agent-rule-soft: var(--line);
+  }
+  .setup-window {
+    --setup-muted: var(--muted);
+    --setup-success: var(--color-success);
+    --setup-line: var(--line);
+  }
+  .setup-step img {
+    filter: invert(1);
+  }
 }

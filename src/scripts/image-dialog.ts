@@ -8,6 +8,28 @@ const zoom = document.querySelector<HTMLSelectElement>("#image-zoom");
 if (dialog && title && picture && content && closeButton && zoom && "showModal" in dialog) {
   let trigger: HTMLAnchorElement | null = null;
 
+  const status = document.getElementById("image-status")!;
+  const retry = document.getElementById("retry-image")!;
+  const load = () => {
+    picture.hidden = true;
+    zoom.disabled = true;
+    retry.hidden = true;
+    status.hidden = false;
+    status.textContent = "正在打开大图…";
+    picture.src = trigger!.href;
+    closeButton.focus({ preventScroll: true });
+  };
+  picture.addEventListener("load", () => {
+    status.hidden = true;
+    zoom.disabled = false;
+    picture.hidden = false;
+  });
+  picture.addEventListener("error", () => {
+    status.textContent = "大图加载失败，请检查网络后重试。";
+    retry.hidden = false;
+  });
+  retry.addEventListener("click", load);
+
   const setZoom = () => {
     content.dataset.zoom = zoom.value;
     if (zoom.value === "fit") content.scrollTo(0, 0);
@@ -25,8 +47,7 @@ if (dialog && title && picture && content && closeButton && zoom && "showModal" 
       trigger = link;
       title.textContent = link.dataset.openImage ?? "";
       picture.alt = thumbnail.alt;
-      picture.src = link.href;
-      picture.hidden = false;
+      load();
       dialog.showModal();
       zoom.value = "fit";
       setZoom();
@@ -40,7 +61,8 @@ if (dialog && title && picture && content && closeButton && zoom && "showModal" 
     if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener("close", () => {
-    trigger?.focus({ preventScroll: true });
+    if (dialog.open) return;
+    if (document.activeElement === document.body) trigger?.focus({ preventScroll: true });
     trigger = null;
   });
 }

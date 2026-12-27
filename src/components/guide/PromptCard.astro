@@ -1,4 +1,5 @@
 ---
+import CopyFeedback from "../CopyFeedback.astro";
 type Props = {
   prompt: { id: string; text: string; label: string };
   toolbarLabel: string;
@@ -11,9 +12,17 @@ const { prompt, toolbarLabel, ariaLabel } = Astro.props;
 <div class="prompt-box">
   <div class="prompt-toolbar">
     <span>{toolbarLabel}</span>
-    <button class="copy-button" data-copy={prompt.id} type="button" aria-label={ariaLabel}>
-      复制提示词
+    <button
+      class="copy-button"
+      data-copy={prompt.id}
+      type="button"
+      aria-label={ariaLabel}
+      aria-controls={prompt.id + "-feedback"}
+      hidden
+    >
+      <span>复制提示词</span>
     </button>
   </div>
+  <CopyFeedback id={prompt.id + "-feedback"} />
   <pre class="prompt" id={prompt.id}>{prompt.text}</pre>
 </div>

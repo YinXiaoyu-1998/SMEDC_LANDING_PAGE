@@ -1,4 +1,5 @@
 ---
+import CopyFeedback from "./CopyFeedback.astro";
 import animationSource from "../../animation/index.html?raw";
 import "../../animation/setup.css";
 
@@ -19,10 +20,18 @@ const markup = parts[2];
 <figure class="setup-demo-block" aria-labelledby="setup-demo-title">
   <div class="setup-demo-heading">
     <h3 id="setup-demo-title">安装与配置演示</h3>
-    <button type="button" id="copy-setup-prompt" class="setup-copy-button" hidden>
-      复制安装请求
+    <button
+      type="button"
+      id="copy-setup-prompt"
+      data-copy="install"
+      aria-controls="setup-demo-status"
+      class="setup-copy-button"
+      hidden
+    >
+      <span>复制安装请求</span>
     </button>
   </div>
+  <CopyFeedback id="setup-demo-status" label="完整安装请求" />
   <Fragment set:html={markup} />
   <p class="visually-hidden">
     把安装请求发给您平时用的智能体。它会核对电脑环境、装好配套技能，再配上企业智脑的连接。
@@ -41,9 +50,11 @@ const markup = parts[2];
         value="18"
         aria-label="安装演示进度"
       />
+      <button id="setup-end" type="button">
+        看完整步骤
+      </button>
     </div>
   </div>
-  <p class="setup-demo-status" id="setup-demo-status" role="status" aria-live="polite"></p>
 </figure>
 
 <script>

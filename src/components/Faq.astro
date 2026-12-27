@@ -10,10 +10,10 @@ import { faqs } from "../content/site";
   aria-labelledby="faq-title"
 >
   <div class="container faq-grid">
-    <div data-reveal>
+    <div>
       <h2 id="faq-title">常见问题</h2>
     </div>
-    <div class="questions" data-reveal>
+    <div class="questions">
       {faqs.map((faq) => (
         <details itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
           <summary itemprop="name">{faq.question}</summary>

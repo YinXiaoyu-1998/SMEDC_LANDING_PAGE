@@ -1,0 +1,15 @@
+---
+interface Props {
+  id: string;
+  label?: string;
+}
+const { id, label } = Astro.props;
+---
+
+<div class="copy-feedback" id={id}>
+  <span role="status"></span>
+  {label && <textarea readonly rows="4" hidden aria-label={label}></textarea>}
+  <button type="button" hidden>
+    收起
+  </button>
+</div>

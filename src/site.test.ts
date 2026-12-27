@@ -104,6 +104,29 @@ describe("public marketing page", () => {
     expect(html.indexOf('id="copy-install-request"')).toBeLessThan(html.indexOf('id="catalogue"'));
   });
 
+  it("pairs each copy action with local feedback and a selectable fallback", async () => {
+    for (const [path, expected] of [
+      ["index.html", 3],
+      ["guides/automation-user-guide.html", 20]
+    ] as const) {
+      const html = await read(path);
+      const actions = [...html.matchAll(/<button\b[^>]*data-copy="([^"]+)"[^>]*>/g)];
+      expect(actions).toHaveLength(expected);
+      const controls = new Set<string>();
+      for (const [button, source] of actions) {
+        const id = button.match(/aria-controls="([^"]+)"/)?.[1];
+        assert(id);
+        controls.add(id);
+        expect(button).toContain("hidden");
+        const feedback = html.split('id="' + id + '"')[1]?.split("</div>")[0];
+        expect(feedback).toContain('role="status"');
+        if (path === "index.html") expect(feedback).toContain("<textarea");
+        else expect(html).toContain('<pre class="prompt" id="' + source + '"');
+      }
+      expect(controls.size).toBe(expected);
+    }
+  });
+
   it("uses the same content-versioned square tab icon on every public page", async () => {
     const icon = await readFile(join(output, "assets/favicon.png"));
     expect([icon.readUInt32BE(16), icon.readUInt32BE(20)]).toEqual([32, 32]);
@@ -290,6 +313,11 @@ describe("public marketing page", () => {
     expect(reportFrame).toContain('sandbox="allow-scripts"');
     expect(reportFrame).toContain('data-src="/samples/weekly-report.html"');
     expect(reportFrame).not.toMatch(/\ssrc=/);
+    const runtime = await read("samples/weekly-report.js");
+    expect(runtime).toContain("smedc-report:ready");
+    expect(runtime).toContain("smedc-report:close");
+    expect(runtime).toContain("px-store-reset");
+    expect(await read("index.html")).toContain('id="retry-report"');
   });
 
   it("keeps the guide content structured and complete", () => {

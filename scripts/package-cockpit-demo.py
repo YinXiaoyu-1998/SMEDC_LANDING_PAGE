@@ -65,28 +65,33 @@ def adapt_runtime(source: str) -> str:
     source = source.replace('style="--dash-span:${config.span}"', 'data-demo-span="${config.span}"')
     source = source.replace('style="--bar-left:${start}%;--bar-width:${width}%;--bar-zero:${-minimum / total * 100}%"',
                             'data-demo-bar="${start}|${width}|${-minimum / total * 100}"')
-    source = source.replace('</footer>`;\n    document.body.classList.add',
-                            '</footer>`;\n    applyReportDimensions(app);\n    document.body.classList.add')
+    mount = "    document.body.classList.add('px-has-sidebar');"
+    source = source.replace(mount, "    applyReportDimensions(app);\n" + mount)
     source = source.replace('<form method="dialog"><button type="submit" autofocus>关闭</button></form>',
                             '<button type="button" autofocus>关闭</button>')
     source = source.replace("    dialog.addEventListener('close',", "    dialog.querySelector('button').onclick = () => dialog.close();\n"
                             "    dialog.addEventListener('close',")
-    source = source.replace("    app.querySelector('h1')?.focus({ preventScroll: true });",
-                            "    if (window === window.top || navigator.userActivation?.isActive) "
-                            "app.querySelector('h1')?.focus({ preventScroll: true });")
-    # Keep Escape local to nested dialogs and the mobile menu before
-    # asking the embedding page to close its own report dialog.
-    escape = "if (event.key === 'Escape' && mobileNavOpen) setMobileNav(false, true);"
+    focus = "(backLink || app.querySelector('h1'))?.focus({ preventScroll: true });"
+    if source.count(focus) != 1:
+        raise ValueError("the standalone runtime changed its focus handling")
+    # The parent keeps focus on Close during the initial frame load. Later,
+    # browser Back may arrive after transient user activation has expired.
+    source = source.replace(focus, "if (window === window.top || document.hasFocus()) " + focus)
+    # Handle Escape before the mobile Tab loop. An embedded dialog closes first.
+    escape = "if (!mobileNavOpen) return;\n    if (event.key === 'Escape') setMobileNav(false, true);"
     if source.count(escape) != 1:
         raise ValueError("the standalone runtime changed its Escape handling")
-    source = source.replace(escape, """if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return;
-    if (mobileNavOpen) {
-      event.preventDefault();
-      setMobileNav(false, true);
-    } else if (window.parent !== window) {
-      event.preventDefault();
-      window.parent.postMessage({type: 'smedc-report:close'}, '*');
-    }""")
+    source = source.replace(escape, """if (event.key === 'Escape') {
+      if (event.defaultPrevented || document.querySelector('dialog[open]')) return;
+      if (mobileNavOpen) {
+        event.preventDefault();
+        setMobileNav(false, true);
+      } else if (window.parent !== window) {
+        event.preventDefault();
+        window.parent.postMessage({type: 'smedc-report:close'}, '*');
+      }
+    }
+    if (!mobileNavOpen) return;""")
     if len(re.findall(r"applyReportDimensions\(app\)", source)) != 1:
         raise ValueError("the standalone runtime changed its shell mounting point")
     if re.search(r"(?<![\w-])style\s*[:=]\s*[\x27\x60]|<form\b", source):
@@ -139,6 +144,7 @@ def package(source: Path) -> None:
     banner = "/* eslint-disable -- Generated from the strict-CSP synthetic standalone cockpit. */"
     (SAMPLE / "weekly-report.html").write_text(html, encoding="utf-8")
     (SAMPLE / "weekly-report.css").write_text("\n".join(styles), encoding="utf-8")
+    runtime += '\nif (window.parent !== window) window.parent.postMessage({ type: "smedc-report:ready" }, "*");'
     (SAMPLE / "weekly-report.js").write_text(f"{banner}\n{RUNTIME}\n{runtime.strip()}\n", encoding="utf-8")
 
 
