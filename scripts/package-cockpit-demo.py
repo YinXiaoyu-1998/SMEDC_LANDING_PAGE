@@ -74,7 +74,9 @@ def adapt_runtime(source: str) -> str:
     focus = "(backLink || app.querySelector('h1'))?.focus({ preventScroll: true });"
     if source.count(focus) != 1:
         raise ValueError("the standalone runtime changed its focus handling")
-    source = source.replace(focus, "if (window === window.top || navigator.userActivation?.isActive) " + focus)
+    # The parent keeps focus on Close during the initial frame load. Later,
+    # browser Back may arrive after transient user activation has expired.
+    source = source.replace(focus, "if (window === window.top || document.hasFocus()) " + focus)
     # Handle Escape before the mobile Tab loop. An embedded dialog closes first.
     escape = "if (!mobileNavOpen) return;\n    if (event.key === 'Escape') setMobileNav(false, true);"
     if source.count(escape) != 1:
