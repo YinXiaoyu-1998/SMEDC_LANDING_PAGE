@@ -285,6 +285,8 @@ describe("public marketing page", () => {
     expect(guide).toContain("本指南适用于 macOS 上的 Codex 定时任务");
     expect(guide).toContain("如果每日入库设置中已有「乐才考勤」");
     expect(guide).toContain("通过乐才准备检查");
+    expect(guide).toContain("读取乐才门店");
+    expect(guide).toContain("登录人可以更换");
     expect(guide).not.toContain("SME_DATA_CENTER");
     expect(guide).toContain('src="/assets/automation-guide-hero.webp"');
     expect(guide).toContain('src="/assets/automation-guide-handover.webp"');
