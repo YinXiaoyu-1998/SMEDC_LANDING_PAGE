@@ -287,6 +287,8 @@ describe("public marketing page", () => {
     expect(guide).toContain("通过乐才准备检查");
     expect(guide).toContain("读取乐才门店");
     expect(guide).toContain("登录人可以更换");
+    expect(guide).toContain("门店人事权限和员工档案读取权限");
+    expect(guide).toContain("未启用乐才时，美团任务照常运行");
     expect(guide).not.toContain("SME_DATA_CENTER");
     expect(guide).toContain('src="/assets/automation-guide-hero.webp"');
     expect(guide).toContain('src="/assets/automation-guide-handover.webp"');
