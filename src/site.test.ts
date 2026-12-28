@@ -283,6 +283,8 @@ describe("public marketing page", () => {
     expect(guide.match(/class="prompt"/g)).toHaveLength(20);
     expect(guide).toContain("https://smedatacenter.xyz/guides/automation-user-guide.html");
     expect(guide).toContain("本指南适用于 macOS 上的 Codex 定时任务");
+    expect(guide).toContain("如果每日入库设置中已有「乐才考勤」");
+    expect(guide).toContain("通过乐才准备检查");
     expect(guide).not.toContain("SME_DATA_CENTER");
     expect(guide).toContain('src="/assets/automation-guide-hero.webp"');
     expect(guide).toContain('src="/assets/automation-guide-handover.webp"');
