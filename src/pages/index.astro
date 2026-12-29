@@ -1,11 +1,14 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Contact from "../components/Contact.astro";
+import DailyWork from "../components/DailyWork.astro";
+import { featureGroups } from "../content/features";
 import Dashboard from "../components/Dashboard.astro";
 import Glyph from "../components/Glyph.astro";
 import Hero from "../components/Hero.astro";
 import Features from "../components/Features.astro";
 import CombinedWork from "../components/CombinedWork.astro";
+import MenuProfit from "../components/MenuProfit.astro";
 import Pricing from "../components/Pricing.astro";
 import Faq from "../components/Faq.astro";
 import ReportDialog from "../components/ReportDialog.astro";
@@ -16,15 +19,17 @@ import "../styles/studio.css";
 
 <BaseLayout
   title="企业智脑（SMEDC）｜给每一家店，配一位 AI 店长"
-  description="企业智脑打通收银、外卖、库存和顾客评价。盯营收、算备货、回评价、排班次，让 AI 店长打理连锁餐饮的每一天。"
+  description="用你熟悉的智能体分析餐饮门店营收、人效和菜品毛利，安排班次、核对考勤。经营周报、收货台账和评价新稿可发到企业微信。"
   canonical="https://smedatacenter.xyz/"
 >
   <Hero />
   <CombinedWork />
+  <DailyWork />
   <Dashboard />
+  <MenuProfit />
   <details id="catalogue">
     <summary class="wrap">
-      <span>探索全部 12 项功能</span>
+      <span>查看全部 {featureGroups.flatMap((group) => group.features).length} 项功能</span>
       <Glyph name="plus" />
     </summary>
     <Features />

@@ -12,7 +12,7 @@ import SetupDemo from "./SetupDemo.astro";
       <h2 id="features-title">产品功能一览</h2>
       <nav aria-label="功能目录">
         {featureGroups.map((group) => (
-          <a href={`#group-${group.features[0]!.id}`}>{group.title} ↓</a>
+          <a href={`#group-${group.anchor}`}>{group.title} ↓</a>
         ))}
       </nav>
     </div>
@@ -20,7 +20,7 @@ import SetupDemo from "./SetupDemo.astro";
   {featureGroups.map((group) => (
     <div
       class="container feature-group"
-      id={`group-${group.features[0]!.id}`}
+      id={`group-${group.anchor}`}
       role="group"
       aria-label={group.title}
     >

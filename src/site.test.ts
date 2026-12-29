@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { featureGroups } from "./content/features";
 import { quote } from "./content/pricing";
 import guideData from "./content/guide.json";
 
@@ -205,7 +206,7 @@ describe("public marketing page", () => {
       expect(panel).toContain('class="flow-question"');
       expect(panel).toContain('class="flow-answer"');
       expect(panel).toContain('src="/assets/logo.png"');
-      if (key !== "calendar") expect(html.slice(0, flow)).toContain('data-scene="' + key + '"');
+      expect(html.slice(0, flow)).toContain('data-scene="' + key + '"');
     }
     for (const fact of [
       "2,700 元",
@@ -220,7 +221,7 @@ describe("public marketing page", () => {
       "规格栏未勾选",
       "可挪 4 个工时",
       "12.5%",
-      "多排了 8 个工时",
+      "多用 8 个工时",
       "已自动回复"
     ]) {
       expect(diagram).toContain(fact);
@@ -240,7 +241,9 @@ describe("public marketing page", () => {
     const entries = [
       ...html.matchAll(/<details class="feature-entry" id="([\w-]+)"[^>]*>([\s\S]*?)<\/details>/g)
     ];
-    expect(new Set(entries.map((entry) => entry[1])).size).toBe(12);
+    const count = featureGroups.flatMap((group) => group.features).length;
+    expect(new Set(entries.map((entry) => entry[1])).size).toBe(count);
+    expect(html).toContain(`查看全部 ${count} 项功能`);
     for (const [, , content] of entries) {
       assert(content, "Expected feature content");
       const figures = content.match(/<figure\b/g) ?? [];
@@ -251,6 +254,44 @@ describe("public marketing page", () => {
         const screenshot = await readFile(join(output, "assets", file));
         expect(screenshot.subarray(8, 12).toString()).toBe("WEBP");
       }
+    }
+  });
+
+  it("pairs new restaurant workflows with visible examples and working section targets", async () => {
+    const page = await read("index.html");
+    for (const id of [
+      "profit-statements",
+      "menu-analysis",
+      "workforce",
+      "labor-efficiency",
+      "store-profiles",
+      "wecom"
+    ]) {
+      expect(page).toContain(`class="feature-entry" id="${id}"`);
+    }
+    const highlights = page.slice(page.indexOf('id="features"'), page.indexOf('id="catalogue"'));
+    for (const topic of [
+      "实际工时",
+      "每工时营收",
+      "订单量",
+      "乐才",
+      "企业微信",
+      "评价回复新稿",
+      "台账"
+    ]) {
+      expect(highlights).toContain(topic);
+    }
+    for (const [, id] of page.matchAll(/href="#([\w-]+)"/g)) {
+      expect(page).toContain(`id="${id}"`);
+    }
+    expect(page).toContain("定时发到企微群的经营周报不含人效");
+    expect(page).not.toContain("最完整可靠");
+    expect(highlights).toContain("毛利 1,800 元");
+    for (const file of ["closing-time", "noodles", "restaurant-night"]) {
+      expect(page).toContain(`/assets/${file}.webp`);
+      expect((await readFile(join(output, `assets/${file}.webp`))).subarray(8, 12).toString()).toBe(
+        "WEBP"
+      );
     }
   });
 

@@ -1,6 +1,6 @@
 import { quote, yuan } from "../content/pricing";
 
-// Only the explicit play controls start the tour. Reading a case stops it.
+// The tour owns one timer. Keep a deliberate pause separate from leaving the page.
 const examples = document.querySelector<HTMLElement>(".examples")!;
 const scenes = [...document.querySelectorAll<HTMLButtonElement>(".picker button")];
 const play = document.querySelector<HTMLButtonElement>(".play-scenes")!;
@@ -12,6 +12,9 @@ let started = 0;
 const duration = 14000;
 let remaining = duration;
 let state: "playing" | "paused" | "idle" = "idle";
+let inView = !("IntersectionObserver" in window);
+let held: "pause" | "reading" | undefined;
+let resumeOnReturn = false;
 
 function selectScene(index: number) {
   maps[current]!.classList.remove("collecting");
@@ -35,6 +38,8 @@ function playback(next: typeof state) {
   } else {
     if (state !== "paused") {
       setSources(map, true);
+      // Even clicking the active scene should replay its animation and progress bar.
+      void map.offsetWidth;
       map.classList.add("collecting");
     }
     started = performance.now();
@@ -84,35 +89,96 @@ for (const map of maps) {
   });
 }
 
+function autoplay() {
+  if (inView && !document.hidden && !held && !reduced.matches && state === "idle")
+    playback("playing");
+}
+
+function startScene(index: number, fromPicker = false) {
+  held = undefined;
+  resumeOnReturn = false;
+  if (fromPicker) inView = true;
+  playback("idle");
+  selectScene(index);
+  autoplay();
+}
+
 selectScene(0);
 document.querySelector<HTMLElement>(".scene-tools")!.hidden = false;
 play.addEventListener("click", () => {
+  held = state === "playing" ? "pause" : undefined;
   if (state === "idle" && current === scenes.length - 1) selectScene(0);
-  playback(state === "playing" ? "paused" : "playing");
+  inView = true;
+  playback(held ? "paused" : "playing");
 });
-document.querySelector("[data-play-scenes]")!.addEventListener("click", () => {
-  playback("idle");
-  selectScene(0);
-  if (!reduced.matches) playback("playing");
-});
+document.querySelector("[data-play-scenes]")!.addEventListener("click", () => startScene(0));
 for (const trigger of document.querySelectorAll<HTMLElement>("[data-scene]")) {
   trigger.addEventListener("click", () => {
-    playback("idle");
-    selectScene(scenes.findIndex((button) => button.dataset.scene === trigger.dataset.scene));
+    const index = scenes.findIndex((button) => button.dataset.scene === trigger.dataset.scene);
+    startScene(index, trigger === scenes[index]);
   });
 }
-for (const event of ["click", "focusin"]) examples.addEventListener(event, () => playback("idle"));
+for (const event of ["click", "focusin"]) {
+  examples.addEventListener(event, () => {
+    held = "reading";
+    playback("idle");
+  });
+}
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && state === "playing") playback("paused");
+  if (document.hidden) {
+    resumeOnReturn = state === "playing";
+    if (resumeOnReturn) playback("paused");
+  } else if (resumeOnReturn && inView && !held) {
+    resumeOnReturn = false;
+    playback("playing");
+  } else {
+    autoplay();
+  }
 });
-reduced.addEventListener("change", () => playback("idle"));
+reduced.addEventListener("change", () => {
+  resumeOnReturn = false;
+  playback("idle");
+  autoplay();
+});
 if ("IntersectionObserver" in window) {
+  // Wait for enough of the section to read. A different exit threshold keeps
+  // small scrolls and changes in panel height from restarting the sequence.
   new IntersectionObserver(
-    ([entry]) => {
-      if (!entry?.isIntersecting && state === "playing") playback("paused");
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= 0.32 && !inView) {
+          inView = true;
+          autoplay();
+        } else if (entry.intersectionRatio < 0.16 && inView) {
+          inView = false;
+          resumeOnReturn = false;
+          if (held === "reading") held = undefined;
+          if (!held) playback("idle");
+        }
+      }
     },
-    { rootMargin: "-70px 0px 0px" }
+    { rootMargin: "-70px 0px 0px", threshold: [0, 0.16, 0.32] }
   ).observe(document.getElementById("combined-work")!);
+} else autoplay();
+
+// Both the labor comparison and the report keep an accessible first view without JS.
+for (const group of document.querySelectorAll<HTMLElement>("[data-preview-switch]")) {
+  const options = group.querySelectorAll("button");
+  const launch = group
+    .closest("section")
+    ?.querySelector<HTMLAnchorElement>("[data-launch-preview]");
+  group.hidden = false;
+  for (const button of options) {
+    button.addEventListener("click", () => {
+      for (const option of options) {
+        const selected = option === button;
+        option.setAttribute("aria-pressed", String(selected));
+        const view = document.getElementById(option.getAttribute("aria-controls")!)!;
+        view.hidden = !selected;
+        if (selected && launch && view instanceof HTMLAnchorElement) launch.href = view.href;
+      }
+    });
+  }
 }
 
 function showFeature() {
