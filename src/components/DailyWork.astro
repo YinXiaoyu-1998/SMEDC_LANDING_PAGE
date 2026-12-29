@@ -1,0 +1,435 @@
+---
+import Glyph from "./Glyph.astro";
+
+// Same two trading weeks as the staffing scenario. All figures are illustrative.
+const meals = [
+  {
+    name: "午市",
+    last: { sales: 5400, hours: 40, orders: 150 },
+    now: { sales: 4320, hours: 48, orders: 140 }
+  },
+  {
+    name: "晚市",
+    last: { sales: 6600, hours: 60, orders: 165 },
+    now: { sales: 8280, hours: 72, orders: 189 }
+  }
+];
+type Period = (typeof meals)[number]["now"];
+const metrics = [
+  {
+    id: "sales-hour",
+    title: "每工时营收",
+    unit: "元",
+    value: (day: Period) => day.sales / day.hours,
+    insight: "午市每工时少卖了 45 元，晚市反而多卖了 5 元。"
+  },
+  {
+    id: "hours",
+    title: "实际工时",
+    unit: "小时",
+    value: (day: Period) => day.hours,
+    insight: "这周多用了 20 个工时，午市多了 8 个，晚市多了 12 个。"
+  },
+  {
+    id: "orders",
+    title: "订单量",
+    unit: "单",
+    value: (day: Period) => day.orders,
+    insight: "午市少了 10 单，晚市多了 24 单。下次排班，优先补晚高峰。"
+  }
+];
+---
+
+<section id="features" aria-label="产品功能">
+  <div id="labor-example" class="wrap labor">
+    <div class="labor-copy">
+      <h2>
+        午市人手多了吗？
+        <br />
+        算算每工时营收
+      </h2>
+      <p>
+        午市少了 10 单，却多用了 8 个工时。让智能体对照订单和实际出勤，按餐段或部门找出人效变化。
+      </p>
+      <p>店长可以排班、审批补卡，员工能在企微私聊打卡。已经在用乐才的门店，也能接入考勤记录。</p>
+      <a class="text-link" href="#workforce">
+        查看排班与考勤示例 <Glyph name="arrow" />
+      </a>
+    </div>
+    <figure class="labor-chart">
+      <figcaption>
+        <strong>东湖店 · 人效分析</strong>
+        <span>模拟数据</span>
+      </figcaption>
+      <div class="metric-switch" role="group" aria-label="切换人效指标" data-preview-switch hidden>
+        {metrics.map(({ id, title }, i) => (
+          <button type="button" aria-pressed={i === 0} aria-controls={"metric-" + id}>
+            {title}
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        {metrics.map(({ id, title, unit, value, insight }, i) => {
+          const max = Math.max(...meals.flatMap(({ last, now }) => [value(last), value(now)]));
+          return (
+            <div
+              class="metric-view"
+              id={"metric-" + id}
+              aria-label={title}
+              role="group"
+              hidden={i !== 0}
+            >
+              <div class="legend">
+                <span>上周</span>
+                <span>本周</span>
+              </div>
+              {meals.map(({ name, last, now }) => (
+                <div class="meal">
+                  <strong>{name}</strong>
+                  {[last, now].map((day, index) => (
+                    <div class="bar">
+                      <svg width="100%" height="12" aria-hidden="true">
+                        <rect
+                          width={(value(day) / max) * 100 + "%"}
+                          height="12"
+                          rx="3"
+                          fill="currentColor"
+                        />
+                      </svg>
+                      <span>
+                        <span class="visually-hidden">{index === 0 ? "上周" : "本周"}</span>
+                        {value(day)} {unit}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+              <p>{insight}</p>
+            </div>
+          );
+        })}
+      </div>
+    </figure>
+  </div>
+  <div class="closing">
+    <img
+      class="night"
+      src="/assets/closing-time.webp"
+      width="1921"
+      height="819"
+      loading="lazy"
+      alt="打烊后，店长在餐厅的暖灯下查看手机消息"
+    />
+    <div class="wrap">
+      <div class="closing-copy">
+        <h2>
+          打烊了，
+          <br />
+          台账发到企业微信
+        </h2>
+        <p>
+          收货单和检疫照片整理成
+          PDF，按店发到指定的群。总部也能收到经营周报、评价回复新稿和每日收数结果。
+        </p>
+        <a class="notice" href="#wecom">
+          <img src="/assets/logo.png" width="28" height="38" alt="" loading="lazy" />
+          <span>
+            <span class="notice-to">企业智脑 · 东湖店店长群</span>
+            <strong>今日收货台账.pdf</strong>
+          </span>
+          <span class="notice-action">
+            看发送设置 <Glyph name="arrow" />
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .labor {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 9%;
+    padding-block: clamp(64px, 7vw, 112px);
+  }
+  .labor-copy p,
+  .closing-copy p {
+    margin-top: 20px;
+    font-size: clamp(16px, 1.3vw, 19px);
+    line-height: 1.85;
+    text-wrap: pretty;
+  }
+  .labor-copy p + p {
+    margin-top: 12px;
+  }
+  .labor-copy a {
+    margin-top: 20px;
+    font-weight: 600;
+  }
+  .labor-chart {
+    background: var(--color-surface);
+    border-radius: 16px;
+    padding: clamp(24px, 2.5vw, 40px);
+    box-shadow: 0 18px 48px #4d2a0c0d;
+    font-variant-numeric: tabular-nums;
+  }
+  figcaption,
+  .legend,
+  .legend span,
+  .metric-switch,
+  .notice,
+  .notice-action {
+    display: flex;
+    align-items: center;
+  }
+  figcaption {
+    justify-content: space-between;
+  }
+  figcaption strong {
+    font-size: clamp(18px, 1.5vw, 22px);
+  }
+  figcaption span,
+  .legend {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .metric-switch {
+    margin-top: 18px;
+    gap: clamp(16px, 2vw, 32px);
+    border-bottom: 1px solid var(--line);
+  }
+  .metric-switch button {
+    background: none;
+    color: var(--muted);
+    padding: 10px 0;
+    font-size: 15px;
+    font-weight: 550;
+    border: 0;
+    min-height: 46px;
+    border-bottom: 2px solid transparent;
+  }
+  .metric-switch [aria-pressed="true"],
+  .metric-switch button:hover {
+    color: var(--color-primary);
+  }
+  .metric-switch [aria-pressed="true"] {
+    border-color: var(--color-brand);
+  }
+  .legend {
+    justify-content: flex-end;
+    gap: 16px;
+    margin-block: 18px 10px;
+  }
+  .legend span {
+    gap: 6px;
+  }
+  .legend span::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    background: var(--color-control);
+  }
+  .legend span + span::before {
+    background: var(--color-brand);
+  }
+  .meal {
+    display: grid;
+    align-items: center;
+    grid-template-columns: auto 1fr;
+    gap: 2px 20px;
+    margin-bottom: 22px;
+  }
+  .meal strong {
+    grid-row: 1 / 3;
+    font-weight: 550;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.6em;
+    align-items: center;
+    text-align: right;
+    font-size: 14px;
+  }
+  .bar svg {
+    color: var(--color-control);
+  }
+  .bar + .bar {
+    font-weight: 650;
+  }
+  .bar + .bar svg {
+    color: var(--color-brand);
+  }
+  .metric-view p {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    color: var(--color-ink);
+    font-size: 15px;
+    text-wrap: pretty;
+  }
+  .closing {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    background: var(--color-footer);
+    color: white;
+    min-height: clamp(480px, 42vw, 760px);
+    padding-block: 64px;
+  }
+  .night,
+  .closing::before {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 66% 54%;
+    z-index: -2;
+  }
+  .closing::before {
+    content: "";
+    background: linear-gradient(90deg, rgb(0 0 0 / 42%), rgb(0 0 0 / 46%) 38%, transparent 65%);
+    z-index: -1;
+  }
+  .closing-copy {
+    width: 45%;
+  }
+  .closing-copy p {
+    color: var(--color-brand-soft);
+    max-width: 25em;
+  }
+  .notice {
+    gap: 16px;
+    margin-top: 32px;
+    padding: 16px 20px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border-radius: 14px;
+    max-width: 430px;
+    line-height: 1.5;
+  }
+  .notice-to {
+    font-size: 13px;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .notice-action {
+    gap: 6px;
+    margin-left: auto;
+    font-size: 14px;
+    color: var(--color-primary);
+    font-weight: 550;
+  }
+  .notice:hover .notice-action {
+    text-decoration: underline;
+  }
+  .notice:focus-visible {
+    outline-color: white;
+  }
+  @media (prefers-color-scheme: dark) {
+    .closing-copy p {
+      color: #fff0e5;
+    }
+  }
+  @media (max-width: 1060px) {
+    .labor {
+      gap: 5%;
+    }
+    .closing-copy {
+      width: 49%;
+    }
+    .notice {
+      gap: 10px;
+      padding: 14px;
+    }
+  }
+  @media (max-width: 800px) {
+    .labor {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      max-width: 570px;
+    }
+    .closing {
+      min-height: 0;
+      display: flex;
+      flex-direction: column-reverse;
+      padding: 0;
+      background: #090707;
+    }
+    .night {
+      position: static;
+      height: clamp(265px, 70vw, 425px);
+      object-position: 92% 50%;
+      mask-image: linear-gradient(transparent, black 22%);
+    }
+    .closing::before {
+      display: none;
+    }
+    .closing-copy {
+      width: 100%;
+      max-width: 520px;
+      margin: auto;
+      padding: 50px 0 0;
+    }
+    .closing-copy p {
+      max-width: none;
+    }
+    .notice {
+      margin-top: 24px;
+      max-width: none;
+    }
+  }
+  @media (max-width: 540px) {
+    .labor {
+      padding-block: 48px;
+    }
+    .labor-copy p,
+    .closing-copy p {
+      margin-top: 14px;
+      font-size: 15px;
+    }
+    .labor-chart {
+      padding: 18px;
+    }
+    .metric-switch {
+      margin-top: 6px;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .metric-switch button,
+    .metric-view p {
+      font-size: 14px;
+    }
+    .meal {
+      column-gap: 14px;
+      margin-bottom: 16px;
+      font-size: 15px;
+    }
+    .notice {
+      gap: 10px;
+      padding: 12px;
+    }
+    .notice img {
+      width: 23px;
+    }
+    .notice-to,
+    .notice-action {
+      font-size: 12px;
+    }
+    .notice strong {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 374px) {
+    .notice img {
+      display: none;
+    }
+    .notice-action {
+      gap: 2px;
+    }
+  }
+</style>

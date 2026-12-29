@@ -1,0 +1,148 @@
+---
+import Glyph from "./Glyph.astro";
+---
+
+<section class="wrap menu-profit" aria-labelledby="menu-profit-title">
+  <div class="menu-copy">
+    <h2 id="menu-profit-title">
+      少卖了 50 碗，
+      <br />
+      毛利却多了 200 元
+    </h2>
+    <p>
+      这份模拟菜单里，牛肉面每碗毛利比酸汤面高 4
+      元。换菜前，把销量、售价和用料成本一起算，就知道哪道菜值得留。
+    </p>
+    <p>月底再对照各店的利润表，看看扣掉人工、房租和其他开支后，还剩下多少。</p>
+    <div class="menu-links">
+      <a class="text-link" href="#menu-analysis">
+        看菜单分析 <Glyph name="arrow" />
+      </a>
+      <a class="text-link" href="#profit-statements">
+        对比月度利润表 <Glyph name="arrow" />
+      </a>
+    </div>
+  </div>
+  <figure>
+    <img
+      src="/assets/noodles.webp"
+      loading="lazy"
+      width="1536"
+      height="1024"
+      alt="木托盘上的一碗酸汤面和一碗牛肉面"
+    />
+    <figcaption>
+      <span>
+        酸汤面 · 200 碗 × 8 元<strong>毛利 1,600 元</strong>
+      </span>
+      <span>
+        牛肉面 · 150 碗 × 12 元<strong>毛利 1,800 元</strong>
+      </span>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .menu-profit {
+    display: grid;
+    grid-template-columns: 1fr 0.88fr;
+    align-items: center;
+    gap: 8%;
+    padding-block: clamp(76px, 7.2vw, 112px);
+    border-top: 1px solid var(--line);
+  }
+  .menu-copy {
+    grid-column: 2;
+  }
+  .menu-copy p {
+    margin-top: 18px;
+    font-size: clamp(16px, 1.3vw, 19px);
+    line-height: 1.85;
+    text-wrap: pretty;
+  }
+  .menu-links {
+    display: flex;
+    gap: 10px 28px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    font-weight: 600;
+  }
+  figure {
+    position: relative;
+    grid-row: 1;
+    grid-column: 1;
+  }
+  figure img {
+    filter: drop-shadow(0 20px 16px #502e121c);
+  }
+  figcaption span {
+    position: absolute;
+    font-size: clamp(13px, 1.03vw, 16px);
+    font-variant-numeric: tabular-nums;
+    padding: 12px 20px;
+    background: var(--color-surface);
+    color: var(--muted);
+    box-shadow: 0 10px 30px #502e121a;
+    border-radius: 14px;
+  }
+  figcaption span:first-child {
+    top: -5%;
+    left: 0;
+  }
+  figcaption span:last-child {
+    bottom: -4%;
+    right: 0;
+  }
+  figcaption strong {
+    display: block;
+    color: var(--color-ink);
+    font-size: 1.32em;
+  }
+  figcaption span:last-child strong {
+    color: var(--color-primary);
+  }
+  @media (max-width: 900px) {
+    .menu-profit {
+      gap: 5%;
+      grid-template-columns: 1fr 1fr;
+    }
+    .menu-links {
+      gap: 12px;
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 740px) {
+    .menu-profit {
+      grid-template-columns: 1fr;
+      padding-block: 48px 64px;
+      gap: 46px;
+    }
+    .menu-copy {
+      grid-column: 1;
+    }
+    .menu-copy p {
+      font-size: 15px;
+      margin-top: 14px;
+    }
+    .menu-links {
+      gap: 20px;
+      font-size: 15px;
+    }
+    figure {
+      grid-row: 2;
+      width: min(100%, 480px);
+      margin: auto;
+    }
+    figcaption span {
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+    figcaption span:first-child {
+      top: -12%;
+    }
+    figcaption span:last-child {
+      bottom: -9%;
+    }
+  }
+</style>

@@ -5,18 +5,21 @@ import { dimensions } from "../content/feature-image-dimensions";
 const labels = ["全店总览", "单店表现", "经营建议"];
 ---
 
-<section id="features" class="explore wrap">
+<section id="cockpit" class="explore wrap">
   <div>
-    <h2>从一家店，到一百家店</h2>
-    <p>
-      周一早上，经营周报已经发到企业微信。先看哪家店掉了队，再点进去看是哪个餐段、哪道菜拖了后腿。
-    </p>
-    <a class="cta" href={reportSample.url} data-open-report>
+    <h2>
+      周一开会，
+      <br />
+      先看哪家店？
+    </h2>
+    <p>打开经营驾驶舱，先看各店一周的变化。点进一家店，找到少卖的餐段和菜品，带着具体问题开会。</p>
+    <a class="cta" href={reportSample.url} data-launch-preview data-open-report>
       打开经营驾驶舱 <Glyph name="up" />
     </a>
+    <small class="sample-note">使用模拟数据，可直接体验</small>
   </div>
   <div class="dashboard">
-    <div role="group" aria-label="切换驾驶舱预览" hidden>
+    <div role="group" aria-label="切换驾驶舱预览" data-preview-switch hidden>
       {reportViews.map((view, i) => (
         <button type="button" aria-pressed={i === 0} aria-controls={"view-" + i}>
           {labels[i]}
@@ -46,26 +49,6 @@ const labels = ["全店总览", "单店表现", "经营建议"];
     ))}
   </div>
 </section>
-<script>
-  const dashboard = document.querySelector<HTMLElement>(".dashboard")!;
-  const buttons = dashboard.querySelectorAll("button");
-  const open = document.querySelector<HTMLAnchorElement>(".explore .cta")!;
-  dashboard.querySelector<HTMLElement>('[role="group"]')!.hidden = false;
-  for (const button of buttons) {
-    button.addEventListener("click", () => {
-      for (const option of buttons) {
-        const selected = option === button;
-        option.setAttribute("aria-pressed", String(selected));
-        const view = document.getElementById(
-          option.getAttribute("aria-controls")!
-        ) as HTMLAnchorElement;
-        view.hidden = !selected;
-        if (selected) open.href = view.href;
-      }
-    });
-  }
-</script>
-
 <style>
   .dashboard {
     padding: 0 clamp(10px, 1.4vw, 22px);

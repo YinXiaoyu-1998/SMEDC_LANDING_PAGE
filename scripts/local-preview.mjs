@@ -37,7 +37,7 @@ for (const [file, root] of [
   }
   html = html
     .replaceAll('href="/#', 'href="/index.html#')
-    .replace(/((?:href|src)=")\/(?!\/)/g, "$1" + root);
+    .replace(/((?:href|src|srcset)=")\/(?!\/)/g, "$1" + root);
   await writeFile(resolve(preview, file), html);
 }
 console.log(resolve(preview, "index.html"));
